@@ -427,6 +427,7 @@ return array(
     'Combodo\\iTop\\Core\\Email\\Transport\\SymfonyPHPMailTransport' => $baseDir . '/sources/Core/Email/Transport/SymfonyPHPMailTransport.php',
     'Combodo\\iTop\\Core\\Email\\iEMail' => $baseDir . '/sources/Core/Email/iEMail.php',
     'Combodo\\iTop\\Core\\EventListener\\AttributeBlobEventListener' => $baseDir . '/sources/Core/EventListener/AttributeBlobEventListener.php',
+    'Combodo\\iTop\\Core\\ConditionalFlags\\RuleLoader' => $baseDir . '/sources/Core/ConditionalFlags/RuleLoader.php',
     'Combodo\\iTop\\Core\\ConditionalFlags\\ConditionalFlagsEventListener' => $baseDir . '/sources/Core/ConditionalFlags/ConditionalFlagsEventListener.php',
     'Combodo\\iTop\\Core\\ConditionalFlags\\Rule' => $baseDir . '/sources/Core/ConditionalFlags/Rule.php',
     'Combodo\\iTop\\Core\\ConditionalFlags\\RuleEvaluator' => $baseDir . '/sources/Core/ConditionalFlags/RuleEvaluator.php',

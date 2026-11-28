@@ -17,6 +17,8 @@ Dict::Add('EN GB', 'British English', 'British English', [
 	'Core:UniquenessDefaultError' => 'Uniqueness rule \'%1$s\' in error',
 	'Core:CheckConsistencyError' => 'Consistency rules not followed: %1$s',
 	'Core:CheckValueError' => 'Unexpected value for attribute \'%1$s\' (%2$s) : %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'The attribute \'%1$s\' is required in this situation (rule %2$s).',
+	'Core:ConditionalFlags:Locked' => 'The attribute \'%1$s\' cannot be modified in this situation (rule %2$s).',
 
 	'Core:AttributeLinkedSet' => 'Array of objects',
 	'Core:AttributeLinkedSet+' => 'Any kind of objects of the same class or subclass',

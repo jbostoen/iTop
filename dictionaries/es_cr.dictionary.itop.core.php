@@ -16,6 +16,8 @@ Dict::Add('ES CR', 'Spanish', 'Español, Castellano', [
 	'Core:UniquenessDefaultError' => 'Regla de unicidad \'%1$s\' en error',
 	'Core:CheckConsistencyError' => 'No se siguieron las reglas de consistencia: %1$s',
 	'Core:CheckValueError' => 'Valor inesperado para el atributo \'%1$s\' (%2$s): %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'El atributo \'%1$s\' es obligatorio en esta situación (regla %2$s).',
+	'Core:ConditionalFlags:Locked' => 'El atributo \'%1$s\' no se puede modificar en esta situación (regla %2$s).',
 	'Core:AttributeLinkedSet' => 'Arreglo de objetos',
 	'Core:AttributeLinkedSet+' => 'Cualquier tipo de objetos [subclass] de la misma clase',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Duplicados en el campo \'%1$s\': %2$s',

@@ -20,6 +20,8 @@ Dict::Add('NL NL', 'Dutch', 'Nederlands', [
 	'Core:UniquenessDefaultError' => 'De regel \'%1$s\' die unieke waardes afdwingt, blokkeert deze actie',
 	'Core:CheckConsistencyError' => 'Consistentieregels niet gevolgd: %1$s',
 	'Core:CheckValueError' => 'Onverwachte waarde voor attribuut \'%1$s\' (%2$s) : %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'Het attribuut \'%1$s\' is in deze situatie verplicht (regel %2$s).',
+	'Core:ConditionalFlags:Locked' => 'Het attribuut \'%1$s\' kan in deze situatie niet worden gewijzigd (regel %2$s).',
 	'Core:AttributeLinkedSet' => 'Reeks van objecten',
 	'Core:AttributeLinkedSet+' => 'Elke soort objecten van dezelfde klasse of subklasse',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Dubbele records in het \'%1$s\' veld : %2$s',

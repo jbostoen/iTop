@@ -18,6 +18,8 @@ Dict::Add('HU HU', 'Hungarian', 'Magyar', [
 	'Core:UniquenessDefaultError' => 'Egyediségi szabály %1$s hibás',
 	'Core:CheckConsistencyError' => 'A következetességi szabályok be nem tartása: %1$s',
 	'Core:CheckValueError' => 'A %1$s (%2$s) attribútum nem várt értéke : %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'A(z) \'%1$s\' attribútum megadása kötelező ebben a helyzetben (szabály: %2$s).',
+	'Core:ConditionalFlags:Locked' => 'A(z) \'%1$s\' attribútum nem módosítható ebben a helyzetben (szabály: %2$s).',
 	'Core:AttributeLinkedSet' => 'Objektumtömbök',
 	'Core:AttributeLinkedSet+' => 'Az azonos osztályba vagy alosztályba tartozó objektumok bármely fajtája',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Duplikátumok a %1$s mezőben : %2$s',

@@ -20,6 +20,8 @@ Dict::Add('CS CZ', 'Czech', 'Čeština', [
 	'Core:UniquenessDefaultError' => 'Uniqueness rule \'%1$s\' in error~~',
 	'Core:CheckConsistencyError' => 'Nedodržena pravidla konzistence: %1$s',
 	'Core:CheckValueError' => 'Neočekávaná hodnota atributu \'%1$s\' (%2$s) : %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'Atribut \'%1$s\' je v této situaci povinný (pravidlo %2$s).',
+	'Core:ConditionalFlags:Locked' => 'Atribut \'%1$s\' nelze v této situaci změnit (pravidlo %2$s).',
 	'Core:AttributeLinkedSet' => 'Pole objektů',
 	'Core:AttributeLinkedSet+' => 'Jakékoli objekty stejné třídy, nebo podtřídy',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Duplicita \'%1$s\' pole : %2$s',

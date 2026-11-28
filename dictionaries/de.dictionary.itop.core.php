@@ -18,6 +18,8 @@ Dict::Add('DE DE', 'German', 'Deutsch', [
 	'Core:UniquenessDefaultError' => 'Eindeutigkeitsfehler: \'%1$s\'',
 	'Core:CheckConsistencyError' => 'Integritätsregeln werden nicht eingehalten: %1$s',
 	'Core:CheckValueError' => 'Ungültiger Attributwert \'%1$s\' (%2$s) : %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'Das Attribut \'%1$s\' ist in dieser Situation erforderlich (Regel %2$s).',
+	'Core:ConditionalFlags:Locked' => 'Das Attribut \'%1$s\' kann in dieser Situation nicht geändert werden (Regel %2$s).',
 	'Core:AttributeLinkedSet' => 'Array von Objekten',
 	'Core:AttributeLinkedSet+' => 'Beliebige Art von Objekten der [subclass] der selben Klasse',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Dubletten im \'%1$s\' Feld: %2$s',

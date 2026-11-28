@@ -18,6 +18,8 @@ Dict::Add('IT IT', 'Italian', 'Italiano', [
 	'Core:UniquenessDefaultError' => 'Regola di unicità \'%1$s\' in errore',
 	'Core:CheckConsistencyError' => 'Regole di coerenza non rispettate: %1$s',
 	'Core:CheckValueError' => 'Valore inatteso per l\'attributo \'%1$s\' (%2$s): %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'L\'attributo \'%1$s\' è obbligatorio in questa situazione (regola %2$s).',
+	'Core:ConditionalFlags:Locked' => 'L\'attributo \'%1$s\' non può essere modificato in questa situazione (regola %2$s).',
 	'Core:AttributeLinkedSet' => 'Array di oggetti',
 	'Core:AttributeLinkedSet+' => 'Ogni tipo di oggetto della stessa classe o sottoclasse',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Duplicati nel campo \'%1$s\': %2$s',

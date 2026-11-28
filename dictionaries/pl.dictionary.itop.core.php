@@ -18,6 +18,8 @@ Dict::Add('PL PL', 'Polish', 'Polski', [
 	'Core:UniquenessDefaultError' => 'Błąd zasady niepowtarzalności \'%1$s\'',
 	'Core:CheckConsistencyError' => 'Nie przestrzegano zasad spójności: %1$s',
 	'Core:CheckValueError' => 'Nieoczekiwana wartość atrybutu \'%1$s\' (%2$s) : %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'Atrybut \'%1$s\' jest w tej sytuacji wymagany (reguła %2$s).',
+	'Core:ConditionalFlags:Locked' => 'Atrybut \'%1$s\' nie może być zmieniony w tej sytuacji (reguła %2$s).',
 	'Core:AttributeLinkedSet' => 'Tablica obiektów',
 	'Core:AttributeLinkedSet+' => 'Wszelkiego rodzaju obiekty tej samej klasy lub podklasy',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Duplikaty w polu \'%1$s\' : %2$s',

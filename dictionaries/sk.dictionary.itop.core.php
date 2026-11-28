@@ -18,6 +18,8 @@ Dict::Add('SK SK', 'Slovak', 'Slovenčina', [
 	'Core:UniquenessDefaultError' => 'Uniqueness rule \'%1$s\' in error~~',
 	'Core:CheckConsistencyError' => 'Consistency rules not followed: %1$s~~',
 	'Core:CheckValueError' => 'Unexpected value for attribute \'%1$s\' (%2$s) : %3$s~~',
+	'Core:ConditionalFlags:Mandatory' => 'Atribút \'%1$s\' je v tejto situácii povinný (pravidlo %2$s).',
+	'Core:ConditionalFlags:Locked' => 'Atribút \'%1$s\' sa v tejto situácii nedá zmeniť (pravidlo %2$s).',
 	'Core:AttributeLinkedSet' => 'Pole objektov',
 	'Core:AttributeLinkedSet+' => 'Any kind of objects of the same class or subclass~~',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Duplicates in the \'%1$s\' field : %2$s~~',

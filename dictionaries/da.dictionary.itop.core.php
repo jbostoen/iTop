@@ -19,6 +19,8 @@ Dict::Add('DA DA', 'Danish', 'Dansk', [
 	'Core:UniquenessDefaultError' => 'Uniqueness rule \'%1$s\' in error~~',
 	'Core:CheckConsistencyError' => 'Consistency rules not followed: %1$s~~',
 	'Core:CheckValueError' => 'Unexpected value for attribute \'%1$s\' (%2$s) : %3$s~~',
+	'Core:ConditionalFlags:Mandatory' => 'Attributten \'%1$s\' er påkrævet i denne situation (regel %2$s).',
+	'Core:ConditionalFlags:Locked' => 'Attributten \'%1$s\' kan ikke ændres i denne situation (regel %2$s).',
 	'Core:AttributeLinkedSet' => 'Array af objekter',
 	'Core:AttributeLinkedSet+' => '',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Duplicates in the \'%1$s\' field : %2$s~~',

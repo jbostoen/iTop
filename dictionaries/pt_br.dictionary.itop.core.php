@@ -18,6 +18,8 @@ Dict::Add('PT BR', 'Brazilian', 'Brazilian', [
 	'Core:UniquenessDefaultError' => 'Regra de exclusividade \'%1$s\' com erro',
 	'Core:CheckConsistencyError' => 'Regras de consistência não seguidas: %1$s',
 	'Core:CheckValueError' => 'Valor inesperado para o atributo \'%1$s\' (%2$s) : %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'O atributo \'%1$s\' é obrigatório nesta situação (regra %2$s).',
+	'Core:ConditionalFlags:Locked' => 'O atributo \'%1$s\' não pode ser modificado nesta situação (regra %2$s).',
 	'Core:AttributeLinkedSet' => 'Array de objetos',
 	'Core:AttributeLinkedSet+' => 'Quaisquer tipos de objetos da mesma classe ou subclasses',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Duplicatas no campo \'%1$s\' : %2$s',

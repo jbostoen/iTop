@@ -19,6 +19,8 @@ Dict::Add('TR TR', 'Turkish', 'Türkçe', [
 	'Core:UniquenessDefaultError' => 'Uniqueness rule \'%1$s\' in error~~',
 	'Core:CheckConsistencyError' => 'Consistency rules not followed: %1$s~~',
 	'Core:CheckValueError' => 'Unexpected value for attribute \'%1$s\' (%2$s) : %3$s~~',
+	'Core:ConditionalFlags:Mandatory' => '\'%1$s\' özniteliği bu durumda zorunludur (kural %2$s).',
+	'Core:ConditionalFlags:Locked' => '\'%1$s\' özniteliği bu durumda değiştirilemez (kural %2$s).',
 	'Core:AttributeLinkedSet' => 'Nesnelerin dizisi',
 	'Core:AttributeLinkedSet+' => 'Aynı sınıf veya alt sınıfın her türlü nesnesi',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Duplicates in the \'%1$s\' field : %2$s~~',

@@ -18,6 +18,8 @@ Dict::Add('FR FR', 'French', 'Français', [
 	'Core:UniquenessDefaultError' => 'La règle d\'unicité \'%1$s\' renvoie une erreur',
 	'Core:CheckConsistencyError' => 'La règle d\'intégrité %1$s n\'est pas respectée',
 	'Core:CheckValueError' => 'Valeur de l\'attribut incorrecte \'%1$s\' (%2$s) : %3$s',
+	'Core:ConditionalFlags:Mandatory' => 'L\'attribut \'%1$s\' est obligatoire dans cette situation (règle %2$s).',
+	'Core:ConditionalFlags:Locked' => 'L\'attribut \'%1$s\' ne peut pas être modifié dans cette situation (règle %2$s).',
 	'Core:AttributeLinkedSet' => 'Objets liés (1-n)',
 	'Core:AttributeLinkedSet+' => 'Liste d\'objets d\'une classe donnée et pointant sur l\'objet courant',
 	'Core:AttributeLinkedSetDuplicatesFound' => 'Des doublons sont présents dans le champ \'%1$s\' : %2$s',

@@ -820,6 +820,8 @@ class CMDBChangeOpSetAttributeCaseLog extends CMDBChangeOpSetAttribute
 		MetaModel::Init_Params($aParams);
 		MetaModel::Init_InheritAttributes();
 		MetaModel::Init_AddAttribute(new AttributeInteger("lastentry", ["allowed_values" => null, "sql" => "lastentry", "default_value" => 0, "is_null_allowed" => true, "depends_on" => []]));
+		// - Key of the CaseLogEntry record, null for changes recorded before entries were stored as records.
+		MetaModel::Init_AddAttribute(new AttributeInteger("entry_id", ["allowed_values" => null, "sql" => "entry_id", "default_value" => null, "is_null_allowed" => true, "depends_on" => []]));
 
 		// Display lists
 		MetaModel::Init_SetZListItems('details', ['date', 'userinfo', 'attcode']); // Attributes to be displayed for the complete details
@@ -850,8 +852,23 @@ class CMDBChangeOpSetAttributeCaseLog extends CMDBChangeOpSetAttribute
 				$sAttName = $this->Get('attcode');
 			}
 			$oObj = $oMonoObjectSet->Fetch();
-			$oCaseLog = $oObj->Get($this->Get('attcode'));
-			$sTextEntry = '<div class="history_entry history_entry_truncated"><div class="history_html_content">'.$oCaseLog->GetEntryAt($this->Get('lastentry')).'</div></div>';
+			$sEntryHtml = '';
+			$iEntryId = (int)$this->Get('entry_id');
+			if($iEntryId > 0) {
+				$oEntry = MetaModel::GetObject('CaseLogEntry', $iEntryId, false, true);
+				if($oEntry !== null) {
+					$sEntryHtml = InlineImage::FixUrls((string)$oEntry->Get('message'));
+				}
+			}
+			else {
+				// Change recorded before entries were stored as records: the position in the log is all that is known.
+				$oCaseLog = $oObj->Get($this->Get('attcode'));
+				$iLastEntry = (int)$this->Get('lastentry');
+				if($iLastEntry < $oCaseLog->GetEntryCount()) {
+					$sEntryHtml = $oCaseLog->GetEntryAt($iLastEntry);
+				}
+			}
+			$sTextEntry = '<div class="history_entry history_entry_truncated"><div class="history_html_content">'.$sEntryHtml.'</div></div>';
 
 			$sResult = Dict::Format('Change:AttName_EntryAdded', $sAttName, $sTextEntry);
 		}

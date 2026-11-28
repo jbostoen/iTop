@@ -28,12 +28,13 @@ un.php`.
   - Change detection no longer reads the text: `Equals`, `Fingerprint`, `IsNull` use the pending state or the entry count. `MakeRealValue` binds values built from JSON or text to the host they are assigned to. `FromLegacyColumns()` and `GetLegacySQLColumns()` exist for the migration.
   - The attribute search type is now raw, so the attribute is left out of the global full text condition and the search form until the search step is done. Until then global search does not look inside case logs.
 
+- History and activity panel: `CMDBChangeOpSetAttributeCaseLog` has a new `entry_id` (set from the latest saved entry, used by `GetDescription()` with a fallback on the old `lastentry` position for changes recorded before). `GetAsArray()` now also returns `origin` and `change_id` per entry, and `ActivityPanelFactory` uses the origin of the entry instead of the positional join with `CMDBChange` (join and its "counts do not match" debug message removed).
+
 ## Todo (in order)
 
 - Integrity check rule for entries whose host is gone.
 - Check and decide: `DBClone` and copy behaviour (a cloned object re-binds the log to the new host and currently starts with no saved entries, the old code copied the whole log).
 - Check: ordering a list by a case log column (the column does not exist anymore).
-- `CMDBChangeOpSetAttributeCaseLog.entry_id`, activity panel origin without positional join.
 - Activity panel paging, exports, REST ids, portal.
 - Search: global search through nested query on entries, entry excerpts under host rows, OQL and search form translation.
 - Dictionary entries (all supported languages) for new UI strings.

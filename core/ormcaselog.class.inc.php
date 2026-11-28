@@ -223,6 +223,8 @@ class ormCaseLog {
 	 * array (
 	 *    array (
 	 *       'id' => <id of the entry, null if not saved yet>
+	 *       'origin' => <origin of the change that added the entry (see CMDBChangeOrigin), null if unknown>
+	 *       'change_id' => <id of the CMDBChange that added the entry, null if unknown>
 	 *       'date' => <yyyy-mm-dd hh:mm:ss>,
 	 *       'user_login' => <user friendly name>
 	 *       'user_id' => OPTIONAL <id of the user account (caution: the object might have been deleted since)>
@@ -246,6 +248,8 @@ class ormCaseLog {
 			}
 			$aResult[] = [
 				'id' => $aEntry['id'],
+				'origin' => $aEntry['origin'],
+				'change_id' => $aEntry['change_id'],
 				'date' => $aEntry['date'] ?? '',
 				'user_login' => $aEntry['user_name'],
 				'user_id' => $aEntry['date'] === null ? 0 : $aEntry['user_id'],

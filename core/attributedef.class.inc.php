@@ -5154,6 +5154,7 @@ class AttributeCaseLog extends AttributeLongText
 	{
 		/** @var \ormCaseLog $value */
 		$oMyChangeOp->Set("lastentry", $value->GetLatestEntryIndex());
+		$oMyChangeOp->Set("entry_id", $value->GetLatestEntryId());
 	}
 
 	protected function GetChangeRecordClassName(): string

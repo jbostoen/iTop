@@ -49,6 +49,14 @@ un.php`.
 - Clone: `DBObject::DBClone()` gives the clone its own copy of every case log (`ormCaseLog::CopyAsNew()`: same entries, new records, not linked to the original change), marked as touched so it is written with the clone. The copy is a separate value, so the original object is not rebound. Copy logic checked by the standalone script (484 checks); the write itself not run against a database.
 - Class rename: `ModuleInstallerAPI::RenameClassInDB()` also updates `host_class` of the entries (entries refer to their host by class name). The history (`objclass` of change operations) is not updated by that helper either, which is existing behaviour.
 
+## Decisions on the entry table index
+
+- Index `(host_id, host_class, attcode)`: reading one log is an exact lookup and does not read the rows of the other logs of the same host (public and private log). Host id first because it is the most selective column. Class name and attribute code use a 24 character prefix (`AttributeCaseLogHostClass`, `AttributeCaseLogAttCode`), the full values are compared on the row. About 200 bytes per index row.
+- One index only: a second index would be redundant and would add cost to every write.
+- Enums for host class and attribute code were considered and postponed. Classes and attribute codes only change when setup recompiles the model, and adding an enum value at the end is a cheap change, so growth is not the problem. The gain is size only: about 10 instead of 200 bytes per index row (data rows hardly change, VARCHAR stores the real length).
+- Why postponed: when an extension is removed (or drops a case log), rows keep a value that is no longer in the enum and the structure update of the table fails in strict mode, which would block upgrades. A safe version needs an enum made of the model values plus the values still present in the table (database read while building the table definition, to be tested live), values generated after all classes are loaded, and tolerance for values outside the list in search and migration.
+- Revisit when the migration time and the index size are measured on a copy of a real database with millions of entries.
+
 ## Todo (in order)
 
 - Integrity check rule for entries whose host is gone.
@@ -58,6 +66,7 @@ un.php`.
 - Search: conditions on the case log attribute in OQL and in saved queries (currently they would fail when the SQL is built; they should raise a clear error or be translated to the same sub query). Measure the speed of the `LIKE` on a large entries table, decide on a full-text index.
 - Dictionary entries (all supported languages) for new UI strings.
 - Migration: run it against a copy of a real database (dry run first), measure the time, add a faster insert path if needed (one ORM object per entry is slow for millions of entries), progress display in the setup.
+- Enums for host class and attribute code: see the decisions section, revisit after measuring on real data.
 - Run the new tests: `tests/php-unit-tests/unitary-tests/core/CaseLogEntryTest.php` (persistence, separation per attribute and host, delete cascade, copy, history entry id, global search, search helpers, migration parsing, index definition) is written and syntax checked only; it needs the database based test environment, which is not available yet.
 
 ## Blocking / open

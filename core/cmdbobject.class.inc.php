@@ -66,6 +66,9 @@ require_once('dbproperty.class.inc.php');
 require_once('cmdbchange.class.inc.php');
 require_once('cmdbchangeop.class.inc.php');
 
+// case log entries (one record per entry)
+require_once('caselogentry.class.inc.php');
+
 // customization data model
 // Romain: temporary moved into application.inc.php (see explanations there)
 //require_once('trigger.class.inc.php');

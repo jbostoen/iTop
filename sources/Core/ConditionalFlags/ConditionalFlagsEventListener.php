@@ -99,6 +99,60 @@ class ConditionalFlagsEventListener {
 	}
 
 	/**
+	 * @param string $sClass
+	 *
+	 * @return bool True when the class has rules and the feature is not switched off.
+	 */
+	public static function HasActiveRules(string $sClass): bool {
+		return RuleRegistry::HasRules($sClass) && (self::GetMode() !== self::MODE_OFF);
+	}
+
+	/**
+	 * Attributes whose form flags depend on the value of the given attribute, so the form can refresh them when it changes.
+	 *
+	 * @param string $sClass
+	 * @param string $sAttCode
+	 *
+	 * @return string[]
+	 */
+	public static function GetControlledAttributes(string $sClass, string $sAttCode): array {
+		if(!RuleRegistry::HasRules($sClass) || (self::GetMode() === self::MODE_OFF)) {
+			return [];
+		}
+		return RuleRegistry::GetControlledAttributes($sClass, $sAttCode);
+	}
+
+	/**
+	 * Attributes whose value influences the form flags of the given attribute.
+	 *
+	 * @param string $sClass
+	 * @param string $sAttCode
+	 *
+	 * @return string[]
+	 */
+	public static function GetControllingAttributes(string $sClass, string $sAttCode): array {
+		if(!RuleRegistry::HasRules($sClass) || (self::GetMode() === self::MODE_OFF)) {
+			return [];
+		}
+		return RuleRegistry::GetControllingAttributes($sClass, $sAttCode);
+	}
+
+	/**
+	 * Whether a rule can hide the attribute, then the form has to render it (hidden) to be able to show it again.
+	 *
+	 * @param string $sClass
+	 * @param string $sAttCode
+	 *
+	 * @return bool
+	 */
+	public static function IsHideableAttribute(string $sClass, string $sAttCode): bool {
+		if(!RuleRegistry::HasRules($sClass) || (self::GetMode() === self::MODE_OFF)) {
+			return false;
+		}
+		return in_array($sAttCode, RuleRegistry::GetHideableAttributes($sClass), true);
+	}
+
+	/**
 	 * Flags of an existing object.
 	 *
 	 * @param \Combodo\iTop\Service\Events\EventData $oEventData

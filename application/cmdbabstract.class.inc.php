@@ -927,7 +927,9 @@ HTML
 							$sInfos = '';
 							$iFlags = FormHelper::GetAttributeFlagsForObject($this, $sAttCode, $aExtraFlags);
 							$bIsLinkSetWithDisplayStyleTab = is_a($oAttDef, AttributeLinkedSet::class) && $oAttDef->GetDisplayStyle() === LINKSET_DISPLAY_STYLE_TAB;
-							if ((($iFlags & OPT_ATT_HIDDEN) == 0) && !($oAttDef instanceof AttributeDashboard) && !$bIsLinkSetWithDisplayStyleTab) {
+							// - A field that a rule can hide is rendered anyway (hidden), so it can be shown again without reloading the form.
+							$bHiddenByRule = (($iFlags & OPT_ATT_HIDDEN) !== 0) && ConditionalFlagsEventListener::IsHideableAttribute($sClass, $sAttCode);
+							if ((($iFlags & OPT_ATT_HIDDEN) == 0 || $bHiddenByRule) && !($oAttDef instanceof AttributeDashboard) && !$bIsLinkSetWithDisplayStyleTab) {
 								$sInputId = $this->m_iFormId.'_'.$sAttCode;
 								if ($oAttDef->IsWritable()) {
 									$sInputType = '';
@@ -2009,6 +2011,11 @@ HTML
 			// Might be modified depending on the current field
 			$sWizardHelperJsVarName = "oWizardHelper{$sFormPrefix}";
 			$aDependencies = MetaModel::GetDependentAttributes($sClass, $sAttCode);
+			// - Attributes whose flags (hidden, read-only, mandatory) depend on this one through conditional flags rules.
+			$aControlled = ConditionalFlagsEventListener::GetControlledAttributes($sClass, $sAttCode);
+			if(count($aControlled) > 0) {
+				$aDependencies = array_values(array_unique(array_merge($aDependencies, $aControlled)));
+			}
 
 			$sAttDefEditClass = $oAttDef->GetEditClass();
 			switch ($sAttDefEditClass) {

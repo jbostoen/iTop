@@ -23,6 +23,7 @@ use Combodo\iTop\Controller\Base\Layout\ActivityPanelController;
 use Combodo\iTop\Controller\Base\Layout\ObjectController;
 use Combodo\iTop\Controller\PreferencesController;
 use Combodo\iTop\Controller\WelcomePopupController;
+use Combodo\iTop\Core\ConditionalFlags\RuleRegistry;
 use Combodo\iTop\Renderer\Console\ConsoleBlockRenderer;
 use Combodo\iTop\Renderer\Console\ConsoleFormRenderer;
 use Combodo\iTop\Service\Router\Router;
@@ -536,6 +537,20 @@ try {
 							$iFlags = $oObj->GetInitialStateAttributeFlags($sAttCode);
 						} else {
 							$iFlags = $oObj->GetAttributeFlags($sAttCode);
+						}
+						if (RuleRegistry::HasRules($sClass)) {
+							// Conditional flags: the field container follows the flags computed from the current values.
+							$sFieldContainer = json_encode("#field_{$sId}");
+							$sHidden = (($iFlags & OPT_ATT_HIDDEN) !== 0) ? 'true' : 'false';
+							$sReadOnly = (($iFlags & OPT_ATT_READONLY) !== 0) ? 'true' : 'false';
+							$sMandatory = (($iFlags & OPT_ATT_MANDATORY) !== 0) ? 'true' : 'false';
+							$oPage->add_ready_script(
+								<<<JS
+$($sFieldContainer).closest('[data-role="ibo-field"]')
+	.toggleClass('ibo-is-hidden', $sHidden)
+	.attr({'data-attribute-flag-hidden': '$sHidden', 'data-attribute-flag-read-only': '$sReadOnly', 'data-attribute-flag-mandatory': '$sMandatory'});
+JS
+							);
 						}
 						if ($iFlags & OPT_ATT_READONLY) {
 							$sHTMLValue = "<span id=\"field_{$sId}\">".$oObj->GetAsHTML($sAttCode);

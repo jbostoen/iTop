@@ -127,6 +127,51 @@ class RuleRegistry {
 	}
 
 	/**
+	 * Attributes whose flags depend on the value of $sAttCode, on forms (rules scoped to a transition only are ignored).
+	 *
+	 * @param string $sClass
+	 * @param string $sAttCode
+	 *
+	 * @return string[]
+	 */
+	public static function GetControlledAttributes(string $sClass, string $sAttCode): array {
+		$aResult = [];
+		foreach(self::GetRules($sClass) as $oRule) {
+			if(!self::IsFormRule($oRule) || !in_array($sAttCode, $oRule->GetCondition()->GetReadAttributes(), true)) {
+				continue;
+			}
+			$aResult = array_merge($aResult, $oRule->GetTargetAttributes());
+		}
+		return array_values(array_unique($aResult));
+	}
+
+	/**
+	 * Attributes that a rule can hide on a form, they have to be rendered (hidden) to be shown again without reloading the page.
+	 *
+	 * @param string $sClass
+	 *
+	 * @return string[]
+	 */
+	public static function GetHideableAttributes(string $sClass): array {
+		$aResult = [];
+		foreach(self::GetRules($sClass) as $oRule) {
+			if(self::IsFormRule($oRule)) {
+				$aResult = array_merge($aResult, $oRule->GetTargets()[Rule::EFFECT_HIDDEN] ?? []);
+			}
+		}
+		return array_values(array_unique($aResult));
+	}
+
+	/**
+	 * @param \Combodo\iTop\Core\ConditionalFlags\Rule $oRule
+	 *
+	 * @return bool
+	 */
+	protected static function IsFormRule(Rule $oRule): bool {
+		return $oRule->AppliesToScope(Rule::SCOPE_CREATE) || $oRule->AppliesToScope(Rule::SCOPE_EDIT);
+	}
+
+	/**
 	 * @return void
 	 */
 	public static function Reset(): void {

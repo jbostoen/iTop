@@ -185,6 +185,17 @@ class RuleEvaluatorTest extends ItopTestCase {
 		$this->assertSame([], $oEvaluator->ComputeFlags($oObject, Rule::SCOPE_EDIT, $aRules));
 	}
 
+	public function testControlledAndHideableAttributesForForms(): void {
+		RuleRegistry::RegisterRule('Ticket', $this->UrgentRule());
+		RuleRegistry::RegisterRule('Ticket', ['id' => 'tr', 'when' => ['attribute' => 'status', 'value' => 'new'], 'then' => [['hidden' => 'other']], 'scope' => ['transition']]);
+
+		$this->assertEqualsCanonicalizing(['reason', 'workaround', 'internal'], RuleRegistry::GetControlledAttributes('Ticket', 'priority'));
+		$this->assertSame([], RuleRegistry::GetControlledAttributes('Ticket', 'title'));
+		// - A rule scoped to a transition only does not refresh forms.
+		$this->assertSame([], RuleRegistry::GetControlledAttributes('Ticket', 'status'));
+		$this->assertSame(['internal'], RuleRegistry::GetHideableAttributes('Ticket'));
+	}
+
 	public function testTransitionRuleAppliesEvenWhenReadAttributesDidNotChange(): void {
 		$oRule = new Rule('Ticket', ['id' => 'one', 'when' => ['attribute' => 'origin', 'value' => 'mail'], 'then' => [['mandatory' => 'solution']], 'scope' => ['transition:ev_resolve']]);
 		$oObject = $this->MakeObject(['origin' => 'mail', 'solution' => '']);

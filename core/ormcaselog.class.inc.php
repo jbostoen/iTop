@@ -353,7 +353,8 @@ class ormCaseLog {
 	 * @return string
 	 */
 	public function GetFingerprint(): string {
-		$aParts = [$this->m_sHostClass, $this->m_iHostId, $this->m_sAttCode, $this->m_bReplaceAll ? 'R' : 'A', $this->GetEntryCount()];
+		// - Only what is known without reading the database: a saved log is equal to itself until entries are added or replaced.
+		$aParts = [$this->m_bReplaceAll ? 'R' : 'A', count($this->m_aPending)];
 		foreach($this->m_aPending as $aEntry) {
 			$aParts[] = md5($aEntry['date'].'|'.$aEntry['user_name'].'|'.$aEntry['message']);
 		}
@@ -1126,6 +1127,11 @@ class ormCaseLogLegacyReader {
 		}
 		if($mDate instanceof DateTimeInterface) {
 			return $mDate->format(AttributeDateTime::GetInternalFormat());
+		}
+
+		if(is_object($mDate)) {
+			// - Object that cannot be restored (legacy format of PHP before 5.3): date unknown, kept as the epoch to stay an entry with a date.
+			return date(AttributeDateTime::GetInternalFormat(), 0);
 		}
 
 		return ((string)$mDate === '') ? null : (string)$mDate;

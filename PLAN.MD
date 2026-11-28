@@ -24,10 +24,15 @@ un.php`.
   - Intended differences: an empty log is now `IsEmpty()` true (before: only a null text was empty); a migrated text without structure counts as one entry; `GetAsHTML()` now also shows the "initial value" block when other entries exist (before it was built but never added); `AddLogEntry()` has a fourth optional `$sDateTime` parameter.
   - Not covered by the parity script: `GetAsHTML()` (UI blocks), everything that touches the database (`DBWrite`, loading, paging).
 
+- `AttributeCaseLog` (core/attributedef.class.inc.php): no columns on the host table (`GetSQLColumns`, `GetSQLExpressions`, `GetSQLValues` empty, `IsBasedOnDBColumns` and `LoadFromClassTables` false). It uses the generic hooks `DBObject` already has for values stored outside the host table (the ones custom fields use): `ReadExternalValues` creates the lazy bound log when an object is loaded, `WriteExternalValues` saves the pending entries inside the host transaction (insert and update), `DeleteExternalValues` is the delete cascade. No change was needed in `DBObject`.
+  - Change detection no longer reads the text: `Equals`, `Fingerprint`, `IsNull` use the pending state or the entry count. `MakeRealValue` binds values built from JSON or text to the host they are assigned to. `FromLegacyColumns()` and `GetLegacySQLColumns()` exist for the migration.
+  - The attribute search type is now raw, so the attribute is left out of the global full text condition and the search form until the search step is done. Until then global search does not look inside case logs.
+
 ## Todo (in order)
 
-- `AttributeCaseLog`: no host table columns, lazy binding in `DBObject`, comparison without loading text.
-- Write hook on host insert and update (same transaction), delete cascade, integrity check rule.
+- Integrity check rule for entries whose host is gone.
+- Check and decide: `DBClone` and copy behaviour (a cloned object re-binds the log to the new host and currently starts with no saved entries, the old code copied the whole log).
+- Check: ordering a list by a case log column (the column does not exist anymore).
 - `CMDBChangeOpSetAttributeCaseLog.entry_id`, activity panel origin without positional join.
 - Activity panel paging, exports, REST ids, portal.
 - Search: global search through nested query on entries, entry excerpts under host rows, OQL and search form translation.

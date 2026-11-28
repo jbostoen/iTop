@@ -4737,7 +4737,8 @@ class AttributeLongText extends AttributeText
  */
 class AttributeCaseLog extends AttributeLongText
 {
-	public const SEARCH_WIDGET_TYPE = self::SEARCH_WIDGET_TYPE_STRING;
+	// - Not searchable through a column of the host table, see the search of case log entries.
+	public const SEARCH_WIDGET_TYPE = self::SEARCH_WIDGET_TYPE_RAW;
 
 	/**
 	 * Useless constructor, but if not present PHP 7.4.0/7.4.1 is crashing :( (N°2329)
@@ -4761,13 +4762,12 @@ class AttributeCaseLog extends AttributeLongText
 		return '';
 	}
 
-	public function IsNull($proposedValue)
-	{
-		if (!($proposedValue instanceof ormCaseLog)) {
+	public function IsNull($proposedValue) {
+		if(!($proposedValue instanceof ormCaseLog)) {
 			return ($proposedValue == '');
 		}
 
-		return ($proposedValue->GetText() == '');
+		return $proposedValue->IsEmpty();
 	}
 
 	/**
@@ -4785,18 +4785,53 @@ class AttributeCaseLog extends AttributeLongText
 		return $proposedValue->GetEntryCount() > 0;
 	}
 
-	public function ScalarToSQL($value)
-	{
-		if (!is_string($value) && !is_null($value)) {
-			throw new CoreWarning('Expected the attribute value to be a string', [
-				'found_type' => gettype($value),
-				'value' => $value,
-				'class' => $this->GetCode(),
-				'attribute' => $this->GetHostClass(),
-			]);
-		}
+	/**
+	 * The entries are not stored in a column of the host table.
+	 *
+	 * @return bool
+	 */
+	public static function IsBasedOnDBColumns() {
+		return false;
+	}
 
-		return $value;
+	/**
+	 * The entries are read from their own table, see {@see ReadExternalValues()}.
+	 *
+	 * @return bool
+	 */
+	public static function LoadFromClassTables() {
+		return false;
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	public function ReadExternalValues(DBObject $oHostObject) {
+		return ormCaseLog::MakeBound(get_class($oHostObject), max(0, (int)$oHostObject->GetKey()), $this->GetCode());
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	public function WriteExternalValues(DBObject $oHostObject): void {
+		$oCaseLog = $oHostObject->Get($this->GetCode());
+		if($oCaseLog instanceof ormCaseLog) {
+			$oCaseLog->DBWrite($oHostObject, $this->GetCode());
+		}
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	public function DeleteExternalValues(DBObject $oHostObject): void {
+		ormCaseLog::DeleteForHost(get_class($oHostObject), (int)$oHostObject->GetKey(), $this->GetCode());
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	public function ScalarToSQL($value) {
+		return null;
 	}
 
 	public function GetEditClass()
@@ -4831,14 +4866,16 @@ class AttributeCaseLog extends AttributeLongText
 		}
 	}
 
-	public function GetDefaultValue(?DBObject $oHostObject = null)
-	{
-		return new ormCaseLog();
+	public function GetDefaultValue(?DBObject $oHostObject = null) {
+		if($oHostObject === null) {
+			return new ormCaseLog();
+		}
+
+		return ormCaseLog::MakeBound(get_class($oHostObject), max(0, (int)$oHostObject->GetKey()), $this->GetCode());
 	}
 
-	public function Equals($val1, $val2)
-	{
-		return ($val1->GetText() == $val2->GetText());
+	public function Equals($val1, $val2) {
+		return ($val1->GetFingerprint() == $val2->GetFingerprint());
 	}
 
 	/**
@@ -4889,20 +4926,17 @@ class AttributeCaseLog extends AttributeLongText
 			$ret = $oCaseLog;
 		}
 
+		if(!$ret->IsBound() && $oHostObj !== null) {
+			// - Value built outside of the object (JSON, legacy text): attach it to the object it is assigned to.
+			$ret->BindTo(get_class($oHostObj), max(0, (int)$oHostObj->GetKey()), $this->GetCode());
+		}
+
 		return $ret;
 	}
 
-	public function GetSQLExpressions($sPrefix = '')
-	{
-		if ($sPrefix == '') {
-			$sPrefix = $this->Get('sql');
-		}
-		$aColumns = [];
-		// Note: to optimize things, the existence of the attribute is determined by the existence of one column with an empty suffix
-		$aColumns[''] = $sPrefix;
-		$aColumns['_index'] = $sPrefix.'_index';
-
-		return $aColumns;
+	public function GetSQLExpressions($sPrefix = '') {
+		// - No column in the host table.
+		return [];
 	}
 
 	/**
@@ -4912,51 +4946,50 @@ class AttributeCaseLog extends AttributeLongText
 	 * @return \ormCaseLog
 	 * @throws \MissingColumnException
 	 */
-	public function FromSQLToValue($aCols, $sPrefix = '')
-	{
-		if (!array_key_exists($sPrefix, $aCols)) {
-			$sAvailable = implode(', ', array_keys($aCols));
-			throw new MissingColumnException("Missing column '$sPrefix' from {$sAvailable}");
-		}
-		$sLog = $aCols[$sPrefix];
+	public function FromSQLToValue($aCols, $sPrefix = '') {
+		// - Entries are read by ReadExternalValues(). Only the legacy columns (text and index) can be given here.
+		return $this->FromLegacyColumns($aCols, $sPrefix);
+	}
 
-		if (isset($aCols[$sPrefix.'_index'])) {
-			$sIndex = $aCols[$sPrefix.'_index'];
-		} else {
-			// For backward compatibility, allow the current state to be: 1 log, no index
-			$sIndex = '';
-		}
-
-		if (strlen($sIndex) > 0) {
+	/**
+	 * Builds a value from the columns of the legacy storage format (used by the migration).
+	 *
+	 * @param array $aCols
+	 * @param string $sPrefix
+	 *
+	 * @return \ormCaseLog
+	 */
+	public function FromLegacyColumns($aCols, $sPrefix = '') {
+		$sLog = (string)($aCols[$sPrefix] ?? '');
+		$sIndex = (string)($aCols[$sPrefix.'_index'] ?? '');
+		$aIndex = [];
+		if(strlen($sIndex) > 0) {
 			$aIndex = utils::Unserialize($sIndex, ['allowed_classes' => false], false);
-			$value = new ormCaseLog($sLog, $aIndex);
-		} else {
-			$value = new ormCaseLog($sLog);
+			if(!is_array($aIndex)) {
+				$aIndex = [];
+			}
 		}
 
-		return $value;
+		return new ormCaseLog($sLog, $aIndex);
 	}
 
-	public function GetSQLValues($value)
-	{
-		if (!($value instanceof ormCaseLog)) {
-			$value = new ormCaseLog('');
-		}
-		$aValues = [];
-		$aValues[$this->GetCode()] = $value->GetText();
-		$aValues[$this->GetCode().'_index'] = serialize($value->GetIndex());
-
-		return $aValues;
+	public function GetSQLValues($value) {
+		// - No column in the host table.
+		return [];
 	}
 
-	public function GetSQLColumns($bFullSpec = false)
-	{
-		$aColumns = [];
-		$aColumns[$this->GetCode()] = 'LONGTEXT' // 2^32 (4 Gb)
-			.CMDBSource::GetSqlStringColumnDefinition();
-		$aColumns[$this->GetCode().'_index'] = 'BLOB';
+	public function GetSQLColumns($bFullSpec = false) {
+		// - No column in the host table, entries are stored in their own table (CaseLogEntry).
+		return [];
+	}
 
-		return $aColumns;
+	/**
+	 * Names of the columns of the legacy storage format, read by the migration of existing data.
+	 *
+	 * @return array Column name => purpose.
+	 */
+	public function GetLegacySQLColumns(): array {
+		return [$this->GetCode() => 'text', $this->GetCode().'_index' => 'index'];
 	}
 
 	public function GetAsHTML($value, $oHostObject = null, $bLocalize = true)
@@ -5081,11 +5114,10 @@ class AttributeCaseLog extends AttributeLongText
 		return $ret;
 	}
 
-	public function Fingerprint($value)
-	{
+	public function Fingerprint($value) {
 		$sFingerprint = '';
-		if ($value instanceof ormCaseLog) {
-			$sFingerprint = $value->GetText();
+		if($value instanceof ormCaseLog) {
+			$sFingerprint = $value->GetFingerprint();
 		}
 
 		return $sFingerprint;

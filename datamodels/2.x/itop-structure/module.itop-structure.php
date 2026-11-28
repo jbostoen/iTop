@@ -112,6 +112,10 @@ if (!class_exists('StructureInstaller')) {
 			$sDefaultLanguage = $sDefaultLanguage === 'FR FR' ? 'FR FR' : 'EN US';
 			SetupLog::Info("Default app language used for actions: $sDefaultLanguage");
 
+			// Case logs: entries used to be stored in a text column and an index column of the table of the host class, they are now one record each.
+			// The migration only reads the legacy columns, skips what was migrated already and is safe to run again.
+			CaseLogMigration::Run();
+
 			// Search for existing TriggerOnObject where the Trigger string complement is empty and fed it with target_class field value
 			if (version_compare($sPreviousVersion, '3.1.0', '<')) {
 				SetupLog::Info("|  Feed computed field triggering_class on existing Triggers.");

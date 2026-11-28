@@ -14,6 +14,7 @@ class ComposerStaticInit7f81b4a2a468a061c306af5e447a9a9f
         '667aeda72477189d0494fecd327c3641' => __DIR__ . '/..' . '/symfony/var-dumper/Resources/functions/dump.php',
         'CaseLogEntry' => __DIR__ . '/../..' . '/core/caselogentry.class.inc.php',
         'CaseLogMatchExpression' => __DIR__ . '/../..' . '/core/caselogsearch.class.inc.php',
+        'CaseLogMigration' => __DIR__ . '/../..' . '/core/caselogmigration.class.inc.php',
         'CaseLogSearchHelper' => __DIR__ . '/../..' . '/core/caselogsearch.class.inc.php',
         'e69f7f6ee287b969198c3c9d6777bd38' => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer/bootstrap.php',
         '89efb1254ef2d1c5d80096acd12c4098' => __DIR__ . '/..' . '/twig/twig/src/Resources/core.php',

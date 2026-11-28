@@ -179,6 +179,7 @@ return array(
     'CSVParserException' => $baseDir . '/application/exceptions/CSVParserException.php',
     'CaseLogEntry' => $baseDir . '/core/caselogentry.class.inc.php',
     'CaseLogMatchExpression' => $baseDir . '/core/caselogsearch.class.inc.php',
+    'CaseLogMigration' => $baseDir . '/core/caselogmigration.class.inc.php',
     'CaseLogSearchHelper' => $baseDir . '/core/caselogsearch.class.inc.php',
     'CellChangeSpec' => $baseDir . '/core/bulkchange.class.inc.php',
     'CellStatus_Ambiguous' => $baseDir . '/core/bulkchange.class.inc.php',

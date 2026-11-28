@@ -37,6 +37,15 @@ un.php`.
   - Verified by a standalone script for the pure parts (SQL text of the expression, LIKE escaping, excerpt building and escaping): `C:\personal\claude-plans\ormCaseLog\parity-test\search.php`, 10 checks. Not verified: the SQL running against MariaDB, the query builder translation of the expression, the rendering in the page.
   - Known limits: the hit links to the object, not to the entry (the activity panel has no entry anchors); several words must all be found in the same object but may be in different entries; no full-text index, the search is a `LIKE` on `message`.
 
+- Migration (core/caselogmigration.class.inc.php), called from `StructureInstaller::AfterDatabaseCreation` in itop-structure, so it runs in setup after the structure update:
+  - Finds every case log attribute that still has its legacy columns (text and index) in the table of the class that declares it. iTop's structure update only suggests dropping undeclared columns, it does not drop them (checked in `MetaModel::DBCheckFormat`), so the legacy data is still there when the migration runs. The legacy columns are only read, never modified or dropped: they stay as a frozen copy.
+  - Reads in batches of 200 hosts ordered by id (read only SQL), skips hosts that already have entries for the attribute (safe to run again), writes the entries with the ORM (`DBInsertNoReload`) inside one transaction per host, reads them back and compares message and order; any difference raises an exception and stops the setup (legacy data untouched).
+  - A log whose index does not describe the text (including an index cut at the old 65,535 byte limit, a corrupt serialization) becomes one single entry holding the whole text, flagged `{"migration":"unparsed"}`, listed in the setup log as a warning.
+  - Authors that do not exist anymore are stored with an empty user id (the name is kept). Dates come from the legacy timestamps.
+  - History: each `CMDBChangeOpSetAttributeCaseLog` gets its `entry_id` from the legacy position (`lastentry`); the entry gets `change_id` and `origin` from the first change that created it. Positions that do not exist are counted as unmapped in the report.
+  - A completion marker (`DBProperty` `caselog_entries_migration`) is stored at the end; `CaseLogMigration::Run(true)` is a dry run that parses and counts without writing.
+  - Verified by a standalone script for the parsing part (19 checks: 450 entries, text round trip, inconsistent index, corrupt serialization, no index, `DateTime` variant): `C:\personal\claude-plans\ormCaseLog\parity-test\migration.php`. Not verified: the SQL, the inserts, the read back and the history mapping against a real database, and the time it takes on large data.
+
 ## Todo (in order)
 
 - Integrity check rule for entries whose host is gone.
@@ -45,7 +54,7 @@ un.php`.
 - Activity panel paging, exports, REST ids, portal.
 - Search: conditions on the case log attribute in OQL and in saved queries (currently they would fail when the SQL is built; they should raise a clear error or be translated to the same sub query). Measure the speed of the `LIKE` on a large entries table, decide on a full-text index.
 - Dictionary entries (all supported languages) for new UI strings.
-- Migration (last): legacy reader, batched and resumable, byte-for-byte verification, history mapping, setup integration, report.
+- Migration: run it against a copy of a real database (dry run first), measure the time, add a faster insert path if needed (one ORM object per entry is slow for millions of entries), progress display in the setup.
 - Tests under `tests/php-unit-tests/unitary-tests/core`.
 
 ## Blocking / open

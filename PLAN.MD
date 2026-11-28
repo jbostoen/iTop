@@ -16,7 +16,7 @@ Verification so far: `php -l` only, plus the standalone tests listed per step. N
 
 ## Implemented
 
-- Class `CaseLogEntry` (core/caselogentry.class.inc.php, `date` nullable for migrated text without date), table `priv_caselog_entry`, composite index on host class, host id and attribute code. No `grant_by_profile`. Registered in `core/cmdbobject.class.inc.php` and the composer classmaps.
+- Class `CaseLogEntry` (core/caselogentry.class.inc.php, `date` nullable for migrated text without date), table `priv_caselog_entry`, index on host id and host class (host id first, class name indexed with a 24 character prefix only, attribute code filtered on the row; a host has few case logs). Host class and attribute code stay plain strings: an enum would need a table alteration whenever an extension adds a class or log. No `grant_by_profile`. Registered in `core/cmdbobject.class.inc.php` and the composer classmaps.
 
 - `ormCaseLog` rewritten: lazy value bound to host class, id and attribute code, pending entries kept in memory until the host is written, `DBWrite()` and `DeleteForHost()` for persistence, paging method `GetSavedEntriesPage()`, `GetIndex()` synthesised for compatibility (deprecated). Legacy text and index are read by `ormCaseLogLegacyReader` (used by the constructor and, later, the migration).
   - Verified by a standalone parity script (stubs for iTop helpers, not a live iTop): the original class from `support/3.2` and the new one give identical `GetText`, `GetAsArray`, `GetForJSON`, `GetAsPlainText`, `GetAsEmailHtml`, `GetAsSimpleHtml`, `GetLatestEntry`, `GetEntryAt`, `GetIndex` for mixed formats, multi-byte text, 400 entries, historical index variants. 479 checks pass. Script: `C:\personal\claude-plans\ormCaseLog\parity-test
@@ -58,7 +58,7 @@ un.php`.
 - Search: conditions on the case log attribute in OQL and in saved queries (currently they would fail when the SQL is built; they should raise a clear error or be translated to the same sub query). Measure the speed of the `LIKE` on a large entries table, decide on a full-text index.
 - Dictionary entries (all supported languages) for new UI strings.
 - Migration: run it against a copy of a real database (dry run first), measure the time, add a faster insert path if needed (one ORM object per entry is slow for millions of entries), progress display in the setup.
-- Tests under `tests/php-unit-tests/unitary-tests/core`.
+- Run the new tests: `tests/php-unit-tests/unitary-tests/core/CaseLogEntryTest.php` (persistence, separation per attribute and host, delete cascade, copy, history entry id, global search, search helpers, migration parsing, index definition) is written and syntax checked only; it needs the database based test environment, which is not available yet.
 
 ## Blocking / open
 

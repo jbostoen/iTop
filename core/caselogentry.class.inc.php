@@ -48,13 +48,15 @@ class CaseLogEntry extends DBObject {
 			'db_table' => 'priv_caselog_entry',
 			'db_key_field' => 'id',
 			'db_finalclass_field' => '',
+			// - The host id comes first (most selective, 4 bytes); the class name is indexed with a short prefix only.
+			// - The attribute code is not indexed: a host has few case logs, the remaining rows are filtered after the lookup.
 			'indexes' => [
-				['host_class', 'host_id', 'attcode'],
+				['host_id', 'host_class'],
 			],
 		];
 		MetaModel::Init_Params($aParams);
 
-		MetaModel::Init_AddAttribute(new AttributeString('host_class', ['allowed_values' => null, 'sql' => 'host_class', 'default_value' => '', 'is_null_allowed' => false, 'depends_on' => []]));
+		MetaModel::Init_AddAttribute(new AttributeCaseLogHostClass('host_class', ['allowed_values' => null, 'sql' => 'host_class', 'default_value' => '', 'is_null_allowed' => false, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeInteger('host_id', ['allowed_values' => null, 'sql' => 'host_id', 'default_value' => 0, 'is_null_allowed' => false, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeString('attcode', ['allowed_values' => null, 'sql' => 'attcode', 'default_value' => '', 'is_null_allowed' => false, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeDateTime('date', ['allowed_values' => null, 'sql' => 'date', 'default_value' => null, 'is_null_allowed' => true, 'depends_on' => []]));
@@ -101,4 +103,18 @@ class CaseLogEntry extends DBObject {
 
 		return is_array($aExtra) ? $aExtra : [];
 	}
+}
+
+/**
+ * Class name of the host object of a case log entry.
+ *
+ * Only a short prefix of the class name is indexed. Class names are filtered again on the row,
+ * so the prefix only has to separate the few classes that can share the same host id.
+ *
+ * @package     iTopORM
+ * @since 3.2.4
+ */
+class AttributeCaseLogHostClass extends AttributeString {
+
+	public const INDEX_LENGTH = 24;
 }

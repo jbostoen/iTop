@@ -53,6 +53,8 @@ A node has exactly one of these keys.
 ## What is enforced
 
 - Forms (console, portal): flags are computed from the rules. A hidden attribute that is mandatory and empty stays visible.
+- Live refresh while editing: changing an attribute read by a rule refreshes the fields the rule targets, so they appear, disappear, lock or become required without reloading the form. In the console, fields that a rule can hide are rendered hidden for that purpose. In the portal, only the fields of the form can be refreshed; an attribute that is not in the portal form cannot control one.
+- Background tasks (cron), imports, synchronization and REST: the rules are enforced on write like everywhere else.
 - Write (all channels): a mandatory attribute must have a value. On update this is only checked when the attribute, or an attribute read by the rule, is part of the change, so unrelated edits are not blocked by older data. Strict rules also reject changes of hidden / read-only attributes.
 - A rule cannot make an attribute mandatory if the attribute is never optional in the datamodel (`null_allowed=false`). Such rules, and rules that refer to unknown attributes, are logged and ignored.
 
@@ -71,4 +73,4 @@ Hiding is not access control: profiles and field permissions are separate.
 ## Limits
 
 - The flags of an object are computed once per object, and dropped when an attribute read by a rule is set, so they follow the values. Flags that were added by other code outside the flag events are dropped with them.
-- Live show / hide while editing a form is not part of this component.
+- Rules scoped to a transition (`transition`, `transition:<stimulus>`) are enforced on write only. Transition forms take their field list from the lifecycle, and are not refreshed live.

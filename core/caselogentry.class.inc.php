@@ -48,17 +48,17 @@ class CaseLogEntry extends DBObject {
 			'db_table' => 'priv_caselog_entry',
 			'db_key_field' => 'id',
 			'db_finalclass_field' => '',
-			// - The host id comes first (most selective, 4 bytes); the class name is indexed with a short prefix only.
-			// - The attribute code is not indexed: a host has few case logs, the remaining rows are filtered after the lookup.
+			// - The host id comes first (most selective, 4 bytes); class name and attribute code are indexed with a short prefix only.
+			// - The attribute code is part of the index so that reading one log does not read the rows of the other logs of the host.
 			'indexes' => [
-				['host_id', 'host_class'],
+				['host_id', 'host_class', 'attcode'],
 			],
 		];
 		MetaModel::Init_Params($aParams);
 
 		MetaModel::Init_AddAttribute(new AttributeCaseLogHostClass('host_class', ['allowed_values' => null, 'sql' => 'host_class', 'default_value' => '', 'is_null_allowed' => false, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeInteger('host_id', ['allowed_values' => null, 'sql' => 'host_id', 'default_value' => 0, 'is_null_allowed' => false, 'depends_on' => []]));
-		MetaModel::Init_AddAttribute(new AttributeString('attcode', ['allowed_values' => null, 'sql' => 'attcode', 'default_value' => '', 'is_null_allowed' => false, 'depends_on' => []]));
+		MetaModel::Init_AddAttribute(new AttributeCaseLogAttCode('attcode', ['allowed_values' => null, 'sql' => 'attcode', 'default_value' => '', 'is_null_allowed' => false, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeDateTime('date', ['allowed_values' => null, 'sql' => 'date', 'default_value' => null, 'is_null_allowed' => true, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeExternalKey('user_id', ['allowed_values' => null, 'sql' => 'user_id', 'targetclass' => 'User', 'is_null_allowed' => true, 'on_target_delete' => DEL_MANUAL, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeString('user_name', ['allowed_values' => null, 'sql' => 'user_name', 'default_value' => '', 'is_null_allowed' => true, 'depends_on' => []]));
@@ -115,6 +115,19 @@ class CaseLogEntry extends DBObject {
  * @since 3.2.4
  */
 class AttributeCaseLogHostClass extends AttributeString {
+
+	public const INDEX_LENGTH = 24;
+}
+
+/**
+ * Attribute code of the case log an entry belongs to.
+ *
+ * Only a short prefix is indexed, the full value is compared on the row.
+ *
+ * @package     iTopORM
+ * @since 3.2.4
+ */
+class AttributeCaseLogAttCode extends AttributeString {
 
 	public const INDEX_LENGTH = 24;
 }

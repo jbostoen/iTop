@@ -60,10 +60,11 @@ class CaseLogEntryTest extends ItopDataTestCase {
 		$oObject->DBUpdate();
 	}
 
-	public function testIndexStartsWithHostIdAndHasShortClassPrefix(): void {
+	public function testIndexStartsWithHostIdAndHasShortPrefixes(): void {
 		$aIndexes = MetaModel::DBGetIndexes('CaseLogEntry');
-		$this->assertContains(['host_id', 'host_class'], $aIndexes);
+		$this->assertContains(['host_id', 'host_class', 'attcode'], $aIndexes);
 		$this->assertSame(24, MetaModel::GetAttributeDef('CaseLogEntry', 'host_class')->GetIndexLength());
+		$this->assertSame(24, MetaModel::GetAttributeDef('CaseLogEntry', 'attcode')->GetIndexLength());
 	}
 
 	public function testEntriesArePersistedAndReadBack(): void {

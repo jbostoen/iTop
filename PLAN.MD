@@ -10,15 +10,22 @@ Decisions that drive the work:
 - Global search finds hits in entries and shows them for hosts the user may read.
 - No issue is referenced on this branch (explicit decision).
 
+Work in progress: until the attribute, write hook and search steps are done the branch is not usable in a running iTop (the attribute still loads the legacy columns). Commits are grouped by topic, not by working state.
+
 Verification so far: `php -l` only, plus the standalone tests listed per step. Nothing has been run inside a live iTop and no setup run has been done on this branch. Every item marked "done" below means written and syntax checked, not exercised end to end, unless stated otherwise.
 
 ## Implemented
 
-- Class `CaseLogEntry` (core/caselogentry.class.inc.php), table `priv_caselog_entry`, composite index on host class, host id and attribute code. No `grant_by_profile`. Registered in `core/cmdbobject.class.inc.php` and the composer classmaps.
+- Class `CaseLogEntry` (core/caselogentry.class.inc.php, `date` nullable for migrated text without date), table `priv_caselog_entry`, composite index on host class, host id and attribute code. No `grant_by_profile`. Registered in `core/cmdbobject.class.inc.php` and the composer classmaps.
+
+- `ormCaseLog` rewritten: lazy value bound to host class, id and attribute code, pending entries kept in memory until the host is written, `DBWrite()` and `DeleteForHost()` for persistence, paging method `GetSavedEntriesPage()`, `GetIndex()` synthesised for compatibility (deprecated). Legacy text and index are read by `ormCaseLogLegacyReader` (used by the constructor and, later, the migration).
+  - Verified by a standalone parity script (stubs for iTop helpers, not a live iTop): the original class from `support/3.2` and the new one give identical `GetText`, `GetAsArray`, `GetForJSON`, `GetAsPlainText`, `GetAsEmailHtml`, `GetAsSimpleHtml`, `GetLatestEntry`, `GetEntryAt`, `GetIndex` for mixed formats, multi-byte text, 400 entries, historical index variants. 479 checks pass. Script: `C:\personal\claude-plans\ormCaseLog\parity-test
+un.php`.
+  - Intended differences: an empty log is now `IsEmpty()` true (before: only a null text was empty); a migrated text without structure counts as one entry; `GetAsHTML()` now also shows the "initial value" block when other entries exist (before it was built but never added); `AddLogEntry()` has a fourth optional `$sDateTime` parameter.
+  - Not covered by the parity script: `GetAsHTML()` (UI blocks), everything that touches the database (`DBWrite`, loading, paging).
 
 ## Todo (in order)
 
-- Refactor `ormCaseLog` to a lazy value bound to host class, id and attribute code, keeping the public API.
 - `AttributeCaseLog`: no host table columns, lazy binding in `DBObject`, comparison without loading text.
 - Write hook on host insert and update (same transaction), delete cascade, integrity check rule.
 - `CMDBChangeOpSetAttributeCaseLog.entry_id`, activity panel origin without positional join.

@@ -57,7 +57,7 @@ class CaseLogEntry extends DBObject {
 		MetaModel::Init_AddAttribute(new AttributeString('host_class', ['allowed_values' => null, 'sql' => 'host_class', 'default_value' => '', 'is_null_allowed' => false, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeInteger('host_id', ['allowed_values' => null, 'sql' => 'host_id', 'default_value' => 0, 'is_null_allowed' => false, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeString('attcode', ['allowed_values' => null, 'sql' => 'attcode', 'default_value' => '', 'is_null_allowed' => false, 'depends_on' => []]));
-		MetaModel::Init_AddAttribute(new AttributeDateTime('date', ['allowed_values' => null, 'sql' => 'date', 'default_value' => 'NOW()', 'is_null_allowed' => false, 'depends_on' => []]));
+		MetaModel::Init_AddAttribute(new AttributeDateTime('date', ['allowed_values' => null, 'sql' => 'date', 'default_value' => null, 'is_null_allowed' => true, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeExternalKey('user_id', ['allowed_values' => null, 'sql' => 'user_id', 'targetclass' => 'User', 'is_null_allowed' => true, 'on_target_delete' => DEL_MANUAL, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeString('user_name', ['allowed_values' => null, 'sql' => 'user_name', 'default_value' => '', 'is_null_allowed' => true, 'depends_on' => []]));
 		MetaModel::Init_AddAttribute(new AttributeString('on_behalf_of', ['allowed_values' => null, 'sql' => 'on_behalf_of', 'default_value' => null, 'is_null_allowed' => true, 'depends_on' => []]));

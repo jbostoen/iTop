@@ -48,7 +48,7 @@ class ExpressionCondition implements iCondition {
 	public function Evaluate(object $oObject): bool {
 		$aArgs = [];
 		foreach($this->aReads as $sAttCode) {
-			$aArgs[$sAttCode] = $oObject->Get($sAttCode);
+			$aArgs[$sAttCode] = $this->NormalizeValue($oObject->Get($sAttCode));
 		}
 		try {
 			return (bool)$this->oExpression->Evaluate($aArgs);
@@ -60,6 +60,20 @@ class ExpressionCondition implements iCondition {
 			}
 			return false;
 		}
+	}
+
+	/**
+	 * Expression::Evaluate fails on numeric strings used with < or >, so plain numbers in string form are converted.
+	 *
+	 * @param mixed $mValue
+	 *
+	 * @return mixed
+	 */
+	protected function NormalizeValue(mixed $mValue): mixed {
+		if(is_string($mValue) && (preg_match('/^-?\d+(\.\d+)?$/', $mValue) === 1)) {
+			return str_contains($mValue, '.') ? (float)$mValue : (int)$mValue;
+		}
+		return $mValue;
 	}
 
 	/**

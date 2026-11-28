@@ -71,16 +71,17 @@ class RuleEvaluator {
 	 * @param bool $bIsNew
 	 * @param string[] $aChangedAttCodes Codes of the attributes modified in this write.
 	 * @param Rule[]|null $aRules Rules to evaluate, by default the ones registered for the class of the object.
+	 * @param string|null $sStimulus Code of the stimulus being applied, enables the rules with a transition scope.
 	 *
 	 * @return array<int, array{type: string, rule: string, attribute: string}>
 	 */
-	public function FindViolations(object $oObject, bool $bIsNew, array $aChangedAttCodes, ?array $aRules = null): array {
+	public function FindViolations(object $oObject, bool $bIsNew, array $aChangedAttCodes, ?array $aRules = null, ?string $sStimulus = null): array {
 		$aRules ??= RuleRegistry::GetRules(get_class($oObject));
 		$sScope = $bIsNew ? Rule::SCOPE_CREATE : Rule::SCOPE_EDIT;
 		$aViolations = [];
 
 		foreach($aRules as $oRule) {
-			if(!$oRule->AppliesToScope($sScope) || !$oRule->GetCondition()->Evaluate($oObject)) {
+			if(!$oRule->AppliesToContext($sScope, $sStimulus) || !$oRule->GetCondition()->Evaluate($oObject)) {
 				continue;
 			}
 			$bRelevant = $bIsNew || (count(array_intersect($aChangedAttCodes, $oRule->GetCondition()->GetReadAttributes())) > 0);

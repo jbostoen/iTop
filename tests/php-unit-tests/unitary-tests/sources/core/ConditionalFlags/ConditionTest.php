@@ -90,6 +90,15 @@ class ConditionTest extends ItopTestCase {
 		$this->assertFalse(ConditionFactory::FromArray(['expression' => "status = 'closed' OR priority > 5"])->Evaluate($oObject));
 	}
 
+	public function testExpressionWithNumericStrings(): void {
+		// - Values coming from forms are strings: they must not make the comparison operators fail.
+		$oObject = $this->MakeObject(['priority' => '2', 'ratio' => '1.5', 'code' => '007']);
+		$this->assertTrue(ConditionFactory::FromArray(['expression' => 'priority > 1 AND priority < 3'])->Evaluate($oObject));
+		$this->assertTrue(ConditionFactory::FromArray(['expression' => 'ratio >= 1'])->Evaluate($oObject));
+		$this->assertFalse(ConditionFactory::FromArray(['expression' => 'ratio >= 2'])->Evaluate($oObject));
+		$this->assertFalse(ConditionFactory::FromArray(['expression' => 'priority > 5'])->Evaluate($oObject));
+	}
+
 	/**
 	 * @dataProvider MalformedProvider
 	 */

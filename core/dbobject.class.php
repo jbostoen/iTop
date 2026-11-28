@@ -682,6 +682,7 @@ abstract class DBObject implements iDisplay
 
 		// The object has changed, reset caches
 		$this->m_bCheckStatus = null;
+		$this->InvalidateAttributesFlagsCache($sAttCode);
 
 		// Make sure we do not reload it anymore... before saving it
 		$this->RegisterAsDirty();
@@ -6124,6 +6125,17 @@ abstract class DBObject implements iDisplay
 	protected function GetExtensionsAttributeFlags(string $sAttCode, array &$aReasons, string $sTargetState): int
 	{
 		return OPT_ATT_NORMAL;
+	}
+
+	/**
+	 * Called when the value of an attribute is set: allows to drop attribute flags that were computed from the previous values.
+	 *
+	 * @param string $sAttCode Code of the attribute that was set.
+	 *
+	 * @return void
+	 * @since 3.2.4
+	 */
+	protected function InvalidateAttributesFlagsCache(string $sAttCode): void {
 	}
 
 	/**

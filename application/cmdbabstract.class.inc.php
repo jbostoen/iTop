@@ -47,6 +47,7 @@ use Combodo\iTop\Application\UI\Links\Set\LinkSetUIBlockFactory;
 use Combodo\iTop\Application\WebPage\AjaxPage;
 use Combodo\iTop\Application\WebPage\iTopWebPage;
 use Combodo\iTop\Application\WebPage\WebPage;
+use Combodo\iTop\Core\ConditionalFlags\ConditionalFlagsEventListener;
 use Combodo\iTop\Renderer\BlockRenderer;
 use Combodo\iTop\Renderer\Console\ConsoleBlockRenderer;
 use Combodo\iTop\Renderer\Console\ConsoleFormRenderer;
@@ -6070,6 +6071,22 @@ JS
 		$this->aAttributesFlags[$sTargetState][$sAttCode]['flags'] = $iFlags;
 		if (!is_null($sReason)) {
 			$this->aAttributesFlags[$sTargetState][$sAttCode]['reasons'] = [$sReason];
+		}
+	}
+
+	/**
+	 * Drops the flags computed by the extensions when the attribute that was set drives conditional flags rules,
+	 * so that they are computed again from the new values on next access.
+	 *
+	 * @inheritDoc
+	 */
+	protected function InvalidateAttributesFlagsCache(string $sAttCode): void {
+		if(($this->aAttributesFlags === null) && ($this->aInitialAttributesFlags === null)) {
+			return;
+		}
+		if(ConditionalFlagsEventListener::IsControllingAttribute(get_class($this), $sAttCode)) {
+			$this->aAttributesFlags = null;
+			$this->aInitialAttributesFlags = null;
 		}
 	}
 

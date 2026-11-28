@@ -16,7 +16,8 @@ use InvalidArgumentException;
  * - id: unique identifier of the rule within its class.
  * - when: condition node, see {@see ConditionFactory}.
  * - then: list of effects, each one as [effect => attribute code | list of attribute codes], effect being hidden, read_only or mandatory.
- * - scope (optional): list of contexts the rule applies to, 'create' and / or 'edit'. Default: both.
+ * - scope (optional): list of contexts the rule applies to: 'create', 'edit', 'transition' (any stimulus) and / or 'transition:<stimulus code>'.
+ *   Default: create and edit. A transition scope is only evaluated when the object is written while a stimulus is applied.
  * - strict (optional): when true, writing a hidden or read-only attribute is rejected. Default false.
  * - reason (optional): text or dictionary key shown to the user as the reason of the flag.
  *
@@ -31,6 +32,7 @@ class Rule {
 
 	public const SCOPE_CREATE = 'create';
 	public const SCOPE_EDIT = 'edit';
+	public const SCOPE_TRANSITION = 'transition';
 	public const SCOPES = [self::SCOPE_CREATE, self::SCOPE_EDIT];
 
 	protected string $sClass;
@@ -81,7 +83,7 @@ class Rule {
 
 		$this->aScopes = array_values((array)($aDefinition['scope'] ?? self::SCOPES));
 		foreach($this->aScopes as $sScope) {
-			if(!in_array($sScope, self::SCOPES, true)) {
+			if(!in_array($sScope, self::SCOPES, true) && (preg_match('/^transition(:\w+)?$/', (string)$sScope) !== 1)) {
 				throw new InvalidArgumentException("Rule '{$this->sId}' of class '$sClass': unknown scope '$sScope'.");
 			}
 		}
@@ -117,6 +119,22 @@ class Rule {
 
 	public function AppliesToScope(string $sScope): bool {
 		return in_array($sScope, $this->aScopes, true);
+	}
+
+	/**
+	 * @param string $sScope {@see self::SCOPE_CREATE} or {@see self::SCOPE_EDIT}.
+	 * @param string|null $sStimulus Code of the stimulus being applied, if any.
+	 *
+	 * @return bool True when the rule applies to the base scope, or to the transition (any or this stimulus) when one is being applied.
+	 */
+	public function AppliesToContext(string $sScope, ?string $sStimulus = null): bool {
+		if($this->AppliesToScope($sScope)) {
+			return true;
+		}
+		if($sStimulus === null || $sStimulus === '') {
+			return false;
+		}
+		return $this->AppliesToScope(self::SCOPE_TRANSITION) || $this->AppliesToScope(self::SCOPE_TRANSITION.':'.$sStimulus);
 	}
 
 	public function IsStrict(): bool {

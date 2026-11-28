@@ -11,6 +11,7 @@ use Combodo\iTop\Service\Events\EventData;
 use Combodo\iTop\Service\Events\EventService;
 use Dict;
 use IssueLog;
+use MetaModel;
 
 /**
  * Connects the conditional flags rules to the object lifecycle events:
@@ -23,7 +24,15 @@ use IssueLog;
  */
 class ConditionalFlagsEventListener {
 
+	public const MODE_ENFORCE = 'enforce';
+	public const MODE_DRY_RUN = 'dry_run';
+	public const MODE_OFF = 'off';
+
 	protected static bool $bConnected = false;
+	protected static ?string $sModeOverride = null;
+
+	/** @var array<string, bool> Objects (by id and event) being processed, protects against re-entrance (a callback condition reading flags). */
+	protected static array $aRunning = [];
 
 	/** @var array<string, Rule[]> Rules that passed the validation, per class. */
 	protected static array $aValidRules = [];
@@ -47,6 +56,49 @@ class ConditionalFlagsEventListener {
 	}
 
 	/**
+	 * Operating mode, from the configuration parameter conditional_flags_mode:
+	 * - enforce (default): flags are applied and violations are rejected on write.
+	 * - dry_run: flags are applied, violations are only logged.
+	 * - off: the rules are ignored.
+	 *
+	 * @return string
+	 */
+	public static function GetMode(): string {
+		if(self::$sModeOverride !== null) {
+			return self::$sModeOverride;
+		}
+		try {
+			$sMode = (string)MetaModel::GetConfig()->Get('conditional_flags_mode');
+		}
+		catch(\Throwable $e) {
+			return self::MODE_ENFORCE;
+		}
+		return in_array($sMode, [self::MODE_DRY_RUN, self::MODE_OFF], true) ? $sMode : self::MODE_ENFORCE;
+	}
+
+	/**
+	 * @param string|null $sMode One of the MODE_* constants, null to use the configuration again. Meant for batch scripts and tests.
+	 *
+	 * @return void
+	 */
+	public static function SetModeOverride(?string $sMode): void {
+		self::$sModeOverride = $sMode;
+	}
+
+	/**
+	 * Whether a change of the attribute can alter the flags computed from the rules of the object class.
+	 * Used to drop the flags cached by the object when such an attribute is set.
+	 *
+	 * @param string $sClass
+	 * @param string $sAttCode
+	 *
+	 * @return bool
+	 */
+	public static function IsControllingAttribute(string $sClass, string $sAttCode): bool {
+		return in_array($sAttCode, RuleRegistry::GetReadAttributes($sClass), true);
+	}
+
+	/**
 	 * Flags of an existing object.
 	 *
 	 * @param \Combodo\iTop\Service\Events\EventData $oEventData
@@ -56,13 +108,20 @@ class ConditionalFlagsEventListener {
 	public static function OnSetAttributesFlags(EventData $oEventData): void {
 		/** @var \cmdbAbstractObject $oObject */
 		$oObject = $oEventData->Get('object');
-		$aRules = self::GetValidRules(get_class($oObject));
-		if(count($aRules) === 0) {
+		$aRules = self::GetActiveRules($oObject);
+		$sKey = spl_object_id($oObject).':flags';
+		if(count($aRules) === 0 || isset(self::$aRunning[$sKey])) {
 			return;
 		}
-		$sTargetState = (string)($oEventData->Get('target_state') ?? '');
-		foreach(self::GetEvaluator()->ComputeFlags($oObject, Rule::SCOPE_EDIT, $aRules) as $sAttCode => $aData) {
-			$oObject->AddAttributeFlags($sAttCode, $aData['flags'], $sTargetState, self::ReasonToText($aData['reasons']));
+		self::$aRunning[$sKey] = true;
+		try {
+			$sTargetState = (string)($oEventData->Get('target_state') ?? '');
+			foreach(self::GetEvaluator()->ComputeFlags($oObject, Rule::SCOPE_EDIT, $aRules) as $sAttCode => $aData) {
+				$oObject->AddAttributeFlags($sAttCode, $aData['flags'], $sTargetState, self::ReasonToText($aData['reasons']));
+			}
+		}
+		finally {
+			unset(self::$aRunning[$sKey]);
 		}
 	}
 
@@ -76,12 +135,19 @@ class ConditionalFlagsEventListener {
 	public static function OnSetInitialAttributesFlags(EventData $oEventData): void {
 		/** @var \cmdbAbstractObject $oObject */
 		$oObject = $oEventData->Get('object');
-		$aRules = self::GetValidRules(get_class($oObject));
-		if(count($aRules) === 0) {
+		$aRules = self::GetActiveRules($oObject);
+		$sKey = spl_object_id($oObject).':initial';
+		if(count($aRules) === 0 || isset(self::$aRunning[$sKey])) {
 			return;
 		}
-		foreach(self::GetEvaluator()->ComputeFlags($oObject, Rule::SCOPE_CREATE, $aRules) as $sAttCode => $aData) {
-			$oObject->AddInitialAttributeFlags($sAttCode, $aData['flags'], self::ReasonToText($aData['reasons']));
+		self::$aRunning[$sKey] = true;
+		try {
+			foreach(self::GetEvaluator()->ComputeFlags($oObject, Rule::SCOPE_CREATE, $aRules) as $sAttCode => $aData) {
+				$oObject->AddInitialAttributeFlags($sAttCode, $aData['flags'], self::ReasonToText($aData['reasons']));
+			}
+		}
+		finally {
+			unset(self::$aRunning[$sKey]);
 		}
 	}
 
@@ -95,15 +161,36 @@ class ConditionalFlagsEventListener {
 	public static function OnCheckToWrite(EventData $oEventData): void {
 		/** @var \cmdbAbstractObject $oObject */
 		$oObject = $oEventData->Get('object');
-		$aRules = self::GetValidRules(get_class($oObject));
+		$aRules = self::GetActiveRules($oObject);
 		if(count($aRules) === 0) {
 			return;
 		}
-		$aViolations = self::GetEvaluator()->FindViolations($oObject, (bool)$oEventData->Get('is_new'), array_keys($oObject->ListChanges()), $aRules);
+		$sStimulus = $oEventData->Get('stimulus_applied');
+		$aViolations = self::GetEvaluator()->FindViolations($oObject, (bool)$oEventData->Get('is_new'), array_keys($oObject->ListChanges()), $aRules, is_string($sStimulus) ? $sStimulus : null);
+		$bDryRun = self::GetMode() === self::MODE_DRY_RUN;
 		foreach($aViolations as $aViolation) {
 			$sKey = ($aViolation['type'] === RuleEvaluator::VIOLATION_MANDATORY) ? 'Core:ConditionalFlags:Mandatory' : 'Core:ConditionalFlags:Locked';
-			$oObject->AddCheckIssue(Dict::Format($sKey, $oObject->GetLabel($aViolation['attribute']), $aViolation['rule']));
+			$sMessage = Dict::Format($sKey, $oObject->GetLabel($aViolation['attribute']), $aViolation['rule']);
+			if($bDryRun) {
+				IssueLog::Warning("Conditional flags (dry run) on ".get_class($oObject)." #".$oObject->GetKey().": $sMessage");
+				continue;
+			}
+			$oObject->AddCheckIssue($sMessage);
 		}
+	}
+
+	/**
+	 * Valid rules of the object class, none when the feature is switched off.
+	 *
+	 * @param object $oObject
+	 *
+	 * @return Rule[]
+	 */
+	protected static function GetActiveRules(object $oObject): array {
+		if(self::GetMode() === self::MODE_OFF) {
+			return [];
+		}
+		return self::GetValidRules(get_class($oObject));
 	}
 
 	/**

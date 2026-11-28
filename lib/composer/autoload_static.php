@@ -782,6 +782,7 @@ class ComposerStaticInit7f81b4a2a468a061c306af5e447a9a9f
         'Combodo\\iTop\\Core\\Email\\Transport\\SymfonyPHPMailTransport' => __DIR__ . '/../..' . '/sources/Core/Email/Transport/SymfonyPHPMailTransport.php',
         'Combodo\\iTop\\Core\\Email\\iEMail' => __DIR__ . '/../..' . '/sources/Core/Email/iEMail.php',
         'Combodo\\iTop\\Core\\EventListener\\AttributeBlobEventListener' => __DIR__ . '/../..' . '/sources/Core/EventListener/AttributeBlobEventListener.php',
+        'Combodo\\iTop\\Core\\ConditionalFlags\\ConditionalFlagsBootstrap' => __DIR__ . '/../..' . '/sources/Core/ConditionalFlags/ConditionalFlagsBootstrap.php',
         'Combodo\\iTop\\Core\\ConditionalFlags\\RuleLoader' => __DIR__ . '/../..' . '/sources/Core/ConditionalFlags/RuleLoader.php',
         'Combodo\\iTop\\Core\\ConditionalFlags\\ConditionalFlagsEventListener' => __DIR__ . '/../..' . '/sources/Core/ConditionalFlags/ConditionalFlagsEventListener.php',
         'Combodo\\iTop\\Core\\ConditionalFlags\\Rule' => __DIR__ . '/../..' . '/sources/Core/ConditionalFlags/Rule.php',

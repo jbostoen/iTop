@@ -170,6 +170,39 @@ class RuleEvaluatorTest extends ItopTestCase {
 		];
 	}
 
+	public function testTransitionScope(): void {
+		$aWhen = ['attribute' => 'priority', 'value' => 1];
+		$oAnyTransition = new Rule('Ticket', ['id' => 'any', 'when' => $aWhen, 'then' => [['mandatory' => 'a']], 'scope' => ['transition']]);
+		$oOneTransition = new Rule('Ticket', ['id' => 'one', 'when' => $aWhen, 'then' => [['mandatory' => 'b']], 'scope' => ['transition:ev_resolve']]);
+		$oObject = $this->MakeObject(['priority' => 1]);
+		$oEvaluator = new RuleEvaluator();
+		$aRules = [$oAnyTransition, $oOneTransition];
+
+		$this->assertSame([], $oEvaluator->FindViolations($oObject, false, ['priority'], $aRules));
+		$this->assertSame(['a'], array_column($oEvaluator->FindViolations($oObject, false, ['priority'], $aRules, 'ev_assign'), 'attribute'));
+		$this->assertSame(['a', 'b'], array_column($oEvaluator->FindViolations($oObject, false, ['priority'], $aRules, 'ev_resolve'), 'attribute'));
+		// - Transition rules never produce form flags.
+		$this->assertSame([], $oEvaluator->ComputeFlags($oObject, Rule::SCOPE_EDIT, $aRules));
+	}
+
+	public function testChildRuleReplacesParentRuleWithSameId(): void {
+		RuleRegistry::RegisterRule(RuleEvaluatorTestParent::class, $this->UrgentRule(['id' => 'same', 'reason' => 'parent']));
+		RuleRegistry::RegisterRule(RuleEvaluatorTestChild::class, $this->UrgentRule(['id' => 'same', 'reason' => 'child']));
+
+		$aRules = RuleRegistry::GetRules(RuleEvaluatorTestChild::class);
+
+		$this->assertCount(1, $aRules);
+		$this->assertSame('child', $aRules[0]->GetReason());
+		$this->assertSame('parent', RuleRegistry::GetRules(RuleEvaluatorTestParent::class)[0]->GetReason());
+	}
+
+	public function testReadAttributesOfClass(): void {
+		RuleRegistry::RegisterRule('Ticket', $this->UrgentRule());
+
+		$this->assertEqualsCanonicalizing(['priority', 'origin'], RuleRegistry::GetReadAttributes('Ticket'));
+		$this->assertSame([], RuleRegistry::GetReadAttributes('Other'));
+	}
+
 	protected function RuleIds(string $sClass): array {
 		return array_map(fn(Rule $oRule) => $oRule->GetId(), RuleRegistry::GetRules($sClass));
 	}

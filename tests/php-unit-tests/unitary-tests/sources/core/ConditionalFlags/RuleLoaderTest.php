@@ -7,6 +7,7 @@
 
 namespace Combodo\iTop\Test\UnitTest\Core\ConditionalFlags;
 
+use Combodo\iTop\Core\ConditionalFlags\ConditionalFlagsBootstrap;
 use Combodo\iTop\Core\ConditionalFlags\RuleLoader;
 use Combodo\iTop\Core\ConditionalFlags\RuleRegistry;
 use Combodo\iTop\Test\UnitTest\ItopTestCase;
@@ -46,6 +47,31 @@ class RuleLoaderTest extends ItopTestCase {
 		finally {
 			unlink($sFile);
 		}
+		$this->assertCount(1, RuleRegistry::GetRules('Ticket'));
+	}
+
+	public function testBootstrapScansModuleFolders(): void {
+		$sRoot = sys_get_temp_dir().'/cf-modules-'.uniqid();
+		mkdir($sRoot.'/mod-a', 0777, true);
+		mkdir($sRoot.'/mod-b', 0777, true);
+		mkdir($sRoot.'/mod-c', 0777, true);
+		file_put_contents($sRoot.'/mod-a/conditional_flags.php', '<?php return '.var_export(['Ticket' => [$this->Rule('a')]], true).';');
+		file_put_contents($sRoot.'/mod-b/conditional_flags.php', '<?php return "broken";');
+		try {
+			$iCount = (new ConditionalFlagsBootstrap())->LoadModuleFiles($sRoot);
+		}
+		finally {
+			foreach(['mod-a/conditional_flags.php', 'mod-b/conditional_flags.php'] as $sFile) {
+				unlink($sRoot.'/'.$sFile);
+			}
+			rmdir($sRoot.'/mod-a');
+			rmdir($sRoot.'/mod-b');
+			rmdir($sRoot.'/mod-c');
+			rmdir($sRoot);
+		}
+
+		// - The faulty file is skipped, the valid one is loaded.
+		$this->assertSame(1, $iCount);
 		$this->assertCount(1, RuleRegistry::GetRules('Ticket'));
 	}
 

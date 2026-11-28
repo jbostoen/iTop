@@ -300,6 +300,14 @@ class Config
 			'source_of_value' => '',
 			'show_in_conf_sample' => false,
 		],
+		'conditional_flags_mode' => [
+			'type' => 'string',
+			'description' => 'Conditional attribute flags rules: enforce (apply flags and reject violations), dry_run (apply flags, only log violations) or off (ignore the rules)',
+			'default' => 'enforce',
+			'value' => 'enforce',
+			'source_of_value' => '',
+			'show_in_conf_sample' => false,
+		],
 		'skip_check_ext_keys' => [
 			'type' => 'bool',
 			'description' => 'Disable external key check when checking the value of attributes',

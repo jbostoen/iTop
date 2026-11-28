@@ -83,12 +83,29 @@ class RuleRegistry {
 		$aClasses = array_reverse(array_merge([$sClass], $aParents));
 		$aResult = [];
 		foreach($aClasses as $sCandidate) {
-			if(isset(self::$aRules[$sCandidate])) {
-				array_push($aResult, ...array_values(self::$aRules[$sCandidate]));
+			foreach(self::$aRules[$sCandidate] ?? [] as $sId => $oRule) {
+				// - A rule of a subclass replaces the rule of its parents that has the same id.
+				$aResult[$sId] = $oRule;
 			}
 		}
+		$aResult = array_values($aResult);
 		self::$aRulesCache[$sClass] = $aResult;
 		return $aResult;
+	}
+
+	/**
+	 * Attributes read by the conditions of the rules of the class.
+	 *
+	 * @param string $sClass
+	 *
+	 * @return string[]
+	 */
+	public static function GetReadAttributes(string $sClass): array {
+		$aResult = [];
+		foreach(self::GetRules($sClass) as $oRule) {
+			$aResult = array_merge($aResult, $oRule->GetCondition()->GetReadAttributes());
+		}
+		return array_values(array_unique($aResult));
 	}
 
 	/**

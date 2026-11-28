@@ -46,6 +46,9 @@ un.php`.
   - A completion marker (`DBProperty` `caselog_entries_migration`) is stored at the end; `CaseLogMigration::Run(true)` is a dry run that parses and counts without writing.
   - Verified by a standalone script for the parsing part (19 checks: 450 entries, text round trip, inconsistent index, corrupt serialization, no index, `DateTime` variant): `C:\personal\claude-plans\ormCaseLog\parity-test\migration.php`. Not verified: the SQL, the inserts, the read back and the history mapping against a real database, and the time it takes on large data.
 
+- Clone: `DBObject::DBClone()` gives the clone its own copy of every case log (`ormCaseLog::CopyAsNew()`: same entries, new records, not linked to the original change), marked as touched so it is written with the clone. The copy is a separate value, so the original object is not rebound. Copy logic checked by the standalone script (484 checks); the write itself not run against a database.
+- Class rename: `ModuleInstallerAPI::RenameClassInDB()` also updates `host_class` of the entries (entries refer to their host by class name). The history (`objclass` of change operations) is not updated by that helper either, which is existing behaviour.
+
 ## Todo (in order)
 
 - Integrity check rule for entries whose host is gone.
@@ -62,4 +65,4 @@ un.php`.
 - Unclear: how the structure update treats the legacy columns once the attribute stops declaring them (to verify in `core/metamodel.class.php` and `core/cmdbsource.class.inc.php`).
 - Unclear: whether the setup wizard always takes a database backup before an upgrade (the rollback path).
 - No database test has been possible: reading the credentials of an existing local environment was refused, so nothing of this branch has run against a database yet. Needed to unblock: a scratch database (server, user, password) that may be written to, or an explicit go-ahead to use one of the local environments. Planned test, in this order: unattended install of this worktree into the scratch database (checks the model, the new tables and columns), create a ticket with entries and read it back, global search with a hit in a log, then add legacy columns and legacy rows produced by the original class and run `CaseLogMigration::Run(true)` followed by `Run()`.
-- Known gaps, none of them tested: a cloned object (`DBClone`) does not copy case log entries (only used for link objects in core); the activity panel still loads all entries (paging method exists but is not used); OQL conditions on a case log attribute fail when the SQL is built; the integrity check does not report orphan entries; no unit tests were added to the iTop test suite yet (they need a database).
+- Known gaps, none of them tested: the activity panel still loads all entries (paging method exists but is not used); OQL conditions on a case log attribute fail when the SQL is built; the integrity check does not report orphan entries; no unit tests were added to the iTop test suite yet (they need a database).

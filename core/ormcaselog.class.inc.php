@@ -827,6 +827,25 @@ class ormCaseLog {
 	}
 
 	/**
+	 * Gives a copy of the log, with the same entries, that is not saved yet and not bound to a host object.
+	 * Used when an object is cloned: the copy is written with the clone.
+	 *
+	 * @return \ormCaseLog
+	 */
+	public function CopyAsNew(): ormCaseLog {
+		$oCopy = new ormCaseLog();
+		foreach($this->GetAllEntries() as $aEntry) {
+			// - The copy is a new record: it has its own id, and is not linked to the change that created the original.
+			$aEntry['id'] = null;
+			$aEntry['change_id'] = null;
+			$aEntry['origin'] = null;
+			$oCopy->m_aPending[] = $aEntry;
+		}
+
+		return $oCopy;
+	}
+
+	/**
 	 * Saves the entries added since the last save. Called when the host object is written, inside its transaction.
 	 *
 	 * @param \DBObject $oHostObject The host object, already saved (it has a key).

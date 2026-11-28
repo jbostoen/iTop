@@ -94,6 +94,13 @@ abstract class ModuleInstallerAPI
 				CMDBSource::Query($sRepair);
 				$iAffectedRows = CMDBSource::AffectedRows();
 				SetupLog::Info("Renaming class in DB - final class from '$sFrom' to '$sTo': $iAffectedRows rows affected");
+
+				// - Case log entries refer to their host object by class name.
+				$sCaseLogTable = MetaModel::DBGetTable('CaseLogEntry');
+				if(CMDBSource::IsTable($sCaseLogTable)) {
+					CMDBSource::Query("UPDATE `$sCaseLogTable` SET `host_class` = '$sTo' WHERE `host_class` = BINARY '$sFrom'");
+					SetupLog::Info("Renaming class in DB - case log entries from '$sFrom' to '$sTo': ".CMDBSource::AffectedRows()." rows affected");
+				}
 			}
 		} catch (Exception $e) {
 			SetupLog::Warning("Failed to rename class in DB - final class from '$sFrom' to '$sTo'. Reason: ".$e->getMessage());

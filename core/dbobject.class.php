@@ -3398,6 +3398,16 @@ abstract class DBObject implements iDisplay
 	 */
 	public function DBClone($iNewKey = null)
 	{
+		// - The entries of the case logs are records of the original object: the clone gets its own copies, written with it.
+		foreach(MetaModel::ListAttributeDefs(get_class($this)) as $sAttCode => $oAttDef) {
+			if($oAttDef instanceof AttributeCaseLog) {
+				$oCaseLog = $this->Get($sAttCode);
+				if($oCaseLog instanceof ormCaseLog) {
+					$this->m_aCurrValues[$sAttCode] = $oCaseLog->CopyAsNew();
+					$this->m_aTouchedAtt[$sAttCode] = true;
+				}
+			}
+		}
 		$this->m_bIsInDB = false;
 		$this->m_iKey = $iNewKey;
 		$ret = $this->DBInsert();

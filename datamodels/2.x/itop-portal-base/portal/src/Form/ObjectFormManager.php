@@ -25,6 +25,7 @@ use AttributeDateTime;
 use AttributeSet;
 use CMDBChangeOpAttachmentAdded;
 use CMDBChangeOpAttachmentRemoved;
+use Combodo\iTop\Core\ConditionalFlags\ConditionalFlagsEventListener;
 use Combodo\iTop\Form\Field\Field;
 use Combodo\iTop\Form\Field\FileUploadField;
 use Combodo\iTop\Form\Field\LabelField;
@@ -379,6 +380,10 @@ class ObjectFormManager extends FormManager
 					$aFieldDependencies = $oAttDef->GetPrerequisiteAttributes();
 					if (!empty($aFieldDependencies)) {
 						$this->oForm->AddFieldDependencies($oField->GetId(), $aFieldDependencies);
+					}
+					// - Conditional flags: the field is refreshed when an attribute read by a rule that targets it changes
+					foreach (ConditionalFlagsEventListener::GetControllingAttributes(get_class($this->oObject), $sAttCode) as $sControllingAttCode) {
+						$this->oForm->AddFieldFlagDependency($oField->GetId(), $sControllingAttCode);
 					}
 
 					// Setting the field flags
@@ -978,6 +983,10 @@ class ObjectFormManager extends FormManager
 			// - We update the form with the current values only if we have some
 			if (isset($aArgs['currentValues'])) {
 				$this->UpdateObject($aArgs['currentValues']);
+				// - Conditional flags depend on the values just applied, the flags of the fields are computed again from them
+				if (ConditionalFlagsEventListener::HasActiveRules(get_class($this->oObject))) {
+					$this->PrepareFields();
+				}
 			}
 		}
 

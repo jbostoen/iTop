@@ -37,6 +37,8 @@ class Form
 	/** @var \Combodo\iTop\Form\Field\Field[] */
 	protected $aFields;
 	protected $aDependencies;
+	/** @var array<string, string[]> Fields whose flags (hidden, read-only, mandatory) follow the value of other fields: impacted field id => controlling field ids. Not used to order the fields. */
+	protected array $aFlagDependencies = [];
 	protected $bValid;
 	protected $aErrorMessages;
 	protected $iEditableFieldCount;
@@ -322,6 +324,24 @@ class Form
 	}
 
 	/**
+	 * Declares that the flags (hidden, read-only, mandatory) of a field follow the value of another one.
+	 * Unlike {@see self::AddFieldDependency()}, the order in which the fields are finalized is not affected, so a field may even depend on itself.
+	 *
+	 * @param string $sFieldId
+	 * @param string $sControllingId
+	 *
+	 * @return \Combodo\iTop\Form\Form
+	 */
+	public function AddFieldFlagDependency(string $sFieldId, string $sControllingId): Form {
+		if($sFieldId === $sControllingId) {
+			return $this;
+		}
+		if(!in_array($sControllingId, $this->aFlagDependencies[$sFieldId] ?? [], true)) {
+			$this->aFlagDependencies[$sFieldId][] = $sControllingId;
+		}
+		return $this;
+	}
+	/**
 	 *
 	 * @param string $sFieldId
 	 * @param string $sDependsOnId
@@ -351,8 +371,8 @@ class Form
 	{
 		$aRes = [];
 
-		foreach ($this->aDependencies as $sImpactedFieldId => $aDependentFieldsIds) {
-			foreach ($aDependentFieldsIds as $sDependentFieldId) {
+		foreach (array_merge_recursive($this->aDependencies, $this->aFlagDependencies) as $sImpactedFieldId => $aDependentFieldsIds) {
+			foreach (array_unique($aDependentFieldsIds) as $sDependentFieldId) {
 				if (!array_key_exists($sDependentFieldId, $aRes)) {
 					$aRes[$sDependentFieldId] = [];
 				}

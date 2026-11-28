@@ -185,6 +185,28 @@ class RuleEvaluatorTest extends ItopTestCase {
 		$this->assertSame([], $oEvaluator->ComputeFlags($oObject, Rule::SCOPE_EDIT, $aRules));
 	}
 
+	public function testTransitionRuleAppliesEvenWhenReadAttributesDidNotChange(): void {
+		$oRule = new Rule('Ticket', ['id' => 'one', 'when' => ['attribute' => 'origin', 'value' => 'mail'], 'then' => [['mandatory' => 'solution']], 'scope' => ['transition:ev_resolve']]);
+		$oObject = $this->MakeObject(['origin' => 'mail', 'solution' => '']);
+
+		$aViolations = (new RuleEvaluator())->FindViolations($oObject, false, ['status'], [$oRule], 'ev_resolve');
+
+		$this->assertSame(['solution'], array_column($aViolations, 'attribute'));
+	}
+
+	public function testStrictRuleOnCreateOnlyRejectsFilledLockedAttributes(): void {
+		$oRule = new Rule('Ticket', $this->UrgentRule(['strict' => true]));
+		$oEvaluator = new RuleEvaluator();
+		// - On creation every attribute is listed as changed, including the empty ones.
+		$aChanged = ['priority', 'origin', 'reason', 'workaround', 'internal'];
+
+		$oEmpty = $this->MakeObject(['priority' => 1, 'origin' => 'phone', 'reason' => 'x', 'workaround' => '', 'internal' => '']);
+		$this->assertSame([], $oEvaluator->FindViolations($oEmpty, true, $aChanged, [$oRule]));
+
+		$oFilled = $this->MakeObject(['priority' => 1, 'origin' => 'phone', 'reason' => 'x', 'workaround' => 'w', 'internal' => '']);
+		$this->assertSame(['workaround'], array_column($oEvaluator->FindViolations($oFilled, true, $aChanged, [$oRule]), 'attribute'));
+	}
+
 	public function testChildRuleReplacesParentRuleWithSameId(): void {
 		RuleRegistry::RegisterRule(RuleEvaluatorTestParent::class, $this->UrgentRule(['id' => 'same', 'reason' => 'parent']));
 		RuleRegistry::RegisterRule(RuleEvaluatorTestChild::class, $this->UrgentRule(['id' => 'same', 'reason' => 'child']));

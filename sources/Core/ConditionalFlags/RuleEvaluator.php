@@ -84,11 +84,14 @@ class RuleEvaluator {
 			if(!$oRule->AppliesToContext($sScope, $sStimulus) || !$oRule->GetCondition()->Evaluate($oObject)) {
 				continue;
 			}
-			$bRelevant = $bIsNew || (count(array_intersect($aChangedAttCodes, $oRule->GetCondition()->GetReadAttributes())) > 0);
+			// - A transition always triggers the rules scoped to it, even if none of the attributes read by the rule changed.
+			$bTransition = ($sStimulus !== null && $sStimulus !== '') && ($oRule->AppliesToScope(Rule::SCOPE_TRANSITION) || $oRule->AppliesToScope(Rule::SCOPE_TRANSITION.':'.$sStimulus));
+			$bRelevant = $bIsNew || $bTransition || (count(array_intersect($aChangedAttCodes, $oRule->GetCondition()->GetReadAttributes())) > 0);
 
 			foreach($oRule->GetTargets() as $sEffect => $aAttCodes) {
 				foreach($aAttCodes as $sAttCode) {
-					$bChanged = in_array($sAttCode, $aChangedAttCodes, true);
+					// - On creation, every attribute is listed as changed: only a filled one counts as a change.
+					$bChanged = in_array($sAttCode, $aChangedAttCodes, true) && (!$bIsNew || $this->HasValue($oObject, $sAttCode));
 					if($sEffect === Rule::EFFECT_MANDATORY) {
 						if(($bRelevant || $bChanged) && !$this->HasValue($oObject, $sAttCode)) {
 							$aViolations[] = ['type' => self::VIOLATION_MANDATORY, 'rule' => $oRule->GetId(), 'attribute' => $sAttCode];

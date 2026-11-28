@@ -895,6 +895,7 @@ Dict::Add('ZH CN', 'Chinese', '简体中文', [
 	'UI:Search:NeedleTooShort' => '字符串 "%1$s" 太短. 请至少输入 %2$d 个字符.',
 	'UI:Search:Ongoing' => '正在搜索 "%1$s"',
 	'UI:Search:Enlarge' => '扩大搜索',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => '"%1$s" 的搜索结果:',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '找到 %1$d 个 %2$s.',
 	'UI:Search:NoObjectFound' => '找不到对象.',

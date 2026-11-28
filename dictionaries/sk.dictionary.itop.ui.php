@@ -871,6 +871,7 @@ Dict::Add('SK SK', 'Slovak', 'Slovenčina', [
 	'UI:Search:NeedleTooShort' => 'The search string "%1$s" is too short. Please type at least %2$d characters.~~',
 	'UI:Search:Ongoing' => 'Searching for "%1$s"~~',
 	'UI:Search:Enlarge' => 'Broaden the search~~',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => 'Výsledky pre "%1$s":',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '%1$d objekt/y/ov triedy %2$s nájdených.',
 	'UI:Search:NoObjectFound' => 'Žiadny objekt nebol nájdený.',

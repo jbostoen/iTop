@@ -869,6 +869,7 @@ Dict::Add('JA JP', 'Japanese', '日本語', [
 	'UI:Search:NeedleTooShort' => 'The search string "%1$s" is too short. Please type at least %2$d characters.~~',
 	'UI:Search:Ongoing' => 'Searching for "%1$s"~~',
 	'UI:Search:Enlarge' => 'Broaden the search~~',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => '"%1$s"の結果：',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '%2$sクラスの%1$dオブジェクトが見つかりました。',
 	'UI:Search:NoObjectFound' => 'オブジェクトが見つかりませんでした。',

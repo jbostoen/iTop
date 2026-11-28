@@ -868,6 +868,7 @@ Dict::Add('RU RU', 'Russian', 'Русский', [
 	'UI:Search:NeedleTooShort' => 'Строка поиска "%1$s" слишком короткая. Введите не менее %2$d символов.',
 	'UI:Search:Ongoing' => 'Поиск "%1$s"',
 	'UI:Search:Enlarge' => 'Расширить поиск',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => 'Результаты для "%1$s":',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '%1$d объект(ов) класса %2$s найдено.',
 	'UI:Search:NoObjectFound' => 'Объекты не найдены.',

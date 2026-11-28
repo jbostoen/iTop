@@ -865,6 +865,7 @@ Dict::Add('CS CZ', 'Czech', 'Čeština', [
 	'UI:Search:NeedleTooShort' => 'Zadaný výraz "%1$s" je příliš krátký. Zadejte prosím alespoň %2$d znaky.',
 	'UI:Search:Ongoing' => 'Hledám "%1$s"',
 	'UI:Search:Enlarge' => 'Rozšířit hledání',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => 'Výsledky pro "%1$s":',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '%1$d objekt(ů) třídy %2$s nalezeno.',
 	'UI:Search:NoObjectFound' => 'Nenalezen žádný objekt.',

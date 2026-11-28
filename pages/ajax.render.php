@@ -1433,6 +1433,8 @@ EOF;
 							$oPage->add('<div id="'.$sBlockId.'">');
 							$oBlock->RenderContent($oPage, ['table_id' => $sBlockId, 'currentId' => $sBlockId]);
 							$oPage->add("</div>\n");
+							// - Entries of the case logs that match, for the objects found above only.
+							$oPage->add(CaseLogSearchHelper::RenderHits($sClassName, $aLeafs, $aFullTextNeedles));
 							$oPage->add("</div>\n");
 							$oPage->p('&nbsp;'); // Some space ?
 						}
@@ -1537,6 +1539,8 @@ EOF
 						$oPage->add('<div id="'.$sBlockId.'">');
 						$oBlock->RenderContent($oPage, ['table_id' => $sBlockId, 'currentId' => $sBlockId]);
 						$oPage->add('</div>');
+						// - Entries of the case logs that match, for the objects found above only.
+						$oPage->add(CaseLogSearchHelper::RenderHits($sClass, $aLeafs, $aFullTextNeedles));
 						$oPage->P('&nbsp;'); // Some space ?
 						// Hide "no object found"
 						$oPage->add_ready_script('$("#no_object_found").hide();');

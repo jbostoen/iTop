@@ -862,6 +862,7 @@ Dict::Add('ES CR', 'Spanish', 'Español, Castellano', [
 	'UI:Search:NeedleTooShort' => 'La cadena de búsqueda \\"%1$s\\" es demasiado corta. Por favor escriba al menos %2$d caracteres.',
 	'UI:Search:Ongoing' => 'Buscando por \\"%1$s\\"',
 	'UI:Search:Enlarge' => 'Ampliar la búsqueda',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => 'Resultados para "%1$s":',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '%1$d objeto(s) de la clase %2$s encontrado(s).',
 	'UI:Search:NoObjectFound' => 'No se encontraron objetos.',

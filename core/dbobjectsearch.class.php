@@ -607,6 +607,10 @@ class DBObjectSearch extends DBSearch
 			}
 			$aAttCodes[] = $sAttCode;
 		}
+		// - Entries of the case logs the user may read are not in a column of the table, they are searched separately.
+		foreach(CaseLogSearchHelper::GetReadableCaseLogs($this->GetClass()) as $sAttCode) {
+			$aAttCodes[] = $sAttCode;
+		}
 		$this->AddCondition_FullTextOnAttributes($aAttCodes, $sNeedle);
 	}
 
@@ -618,17 +622,34 @@ class DBObjectSearch extends DBSearch
 	 */
 	public function AddCondition_FullTextOnAttributes(array $aAttCodes, $sNeedle)
 	{
-		$aFullTextFields = [];
-		foreach ($aAttCodes as $sAttCode) {
-			$aFullTextFields[] = new FieldExpression($sAttCode, $this->GetClassAlias());
+		// - Case logs are not in a column of the table: their entries are searched with a sub query.
+		$aColumnAttCodes = [];
+		$aCaseLogAttCodes = [];
+		foreach($aAttCodes as $sAttCode) {
+			if(MetaModel::GetAttributeDef($this->GetClass(), $sAttCode) instanceof AttributeCaseLog) {
+				$aCaseLogAttCodes[] = $sAttCode;
+			}
+			else {
+				$aColumnAttCodes[] = $sAttCode;
+			}
 		}
 
-		$oTextFields = new CharConcatWSExpression(' ', $aFullTextFields);
-
 		$sQueryParam = str_replace('.', '', uniqid('needle_', true));
-		$oFlexNeedle = new CharConcatExpression([new ScalarExpression('%'), new VariableExpression($sQueryParam), new ScalarExpression('%')]);
-
-		$oNewCond = new BinaryExpression($oTextFields, 'LIKE', $oFlexNeedle);
+		$oNewCond = null;
+		if(count($aColumnAttCodes) > 0 || count($aCaseLogAttCodes) === 0) {
+			$aFullTextFields = [];
+			foreach($aColumnAttCodes as $sAttCode) {
+				$aFullTextFields[] = new FieldExpression($sAttCode, $this->GetClassAlias());
+			}
+			$oTextFields = new CharConcatWSExpression(' ', $aFullTextFields);
+			$oFlexNeedle = new CharConcatExpression([new ScalarExpression('%'), new VariableExpression($sQueryParam), new ScalarExpression('%')]);
+			$oNewCond = new BinaryExpression($oTextFields, 'LIKE', $oFlexNeedle);
+		}
+		if(count($aCaseLogAttCodes) > 0) {
+			$oCaseLogNeedle = new CharConcatExpression([new ScalarExpression('%'), new VariableExpression($sQueryParam), new ScalarExpression('%')]);
+			$oCaseLogCond = new CaseLogMatchExpression(MetaModel::EnumChildClasses($this->GetClass(), ENUM_CHILD_CLASSES_ALL), $aCaseLogAttCodes, new FieldExpression('id', $this->GetClassAlias()), $oCaseLogNeedle);
+			$oNewCond = ($oNewCond === null) ? $oCaseLogCond : new BinaryExpression($oNewCond, 'OR', $oCaseLogCond);
+		}
 		$this->AddConditionExpression($oNewCond);
 		//replace in order to search the character "_" ("_" in mysql is like "%" for only one character).
 		$sFullText = str_replace('_', '\_', $sNeedle);

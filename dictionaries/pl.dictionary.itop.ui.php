@@ -879,6 +879,7 @@ Dict::Add('PL PL', 'Polish', 'Polski', [
 	'UI:Search:NeedleTooShort' => 'Ciąg wyszukiwania "%1$s" jest za krótki. Wpisz przynajmniej %2$d znaków.',
 	'UI:Search:Ongoing' => 'Wyszukiwanie "%1$s"',
 	'UI:Search:Enlarge' => 'Poszerz poszukiwania',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => 'Wyniki dla "%1$s":',
 	'UI:Search:Count_ObjectsOf_Class_Found' => 'znaleziono obiektów %1$d klasy %2$s.',
 	'UI:Search:NoObjectFound' => 'Nie znaleziono obiektu.',

@@ -866,6 +866,7 @@ Dict::Add('NL NL', 'Dutch', 'Nederlands', [
 	'UI:Search:NeedleTooShort' => 'De zoekopdracht "%1$s" is te kort. Typ minstens %2$d karakters.',
 	'UI:Search:Ongoing' => 'Zoeken naar "%1$s"',
 	'UI:Search:Enlarge' => 'Vergroot de zoekopdracht',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => 'Resultaten voor "%1$s":',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '%1$d object(en) van klasse %2$s gevonden.',
 	'UI:Search:NoObjectFound' => 'Geen object gevonden.',

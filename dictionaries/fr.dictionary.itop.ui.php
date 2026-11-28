@@ -876,6 +876,7 @@ Nous espérons que vous aimerez cette version autant que nous avons eu du plaisi
 	'UI:Search:NeedleTooShort' => 'La clé de recherche "%1$s" est trop courte. Veuillez saisir au moins %2$d caractères.',
 	'UI:Search:Ongoing' => 'Recherche de "%1$s"',
 	'UI:Search:Enlarge' => 'Elargir la recherche',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => 'Résultats pour "%1$s" :',
 	'UI:Search:Count_ObjectsOf_Class_Found' => 'Trouvé %1$d objet(s) de type %2$s.',
 	'UI:Search:NoObjectFound' => 'Aucun objet trouvé.',

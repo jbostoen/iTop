@@ -867,6 +867,7 @@ Dict::Add('HU HU', 'Hungarian', 'Magyar', [
 	'UI:Search:NeedleTooShort' => 'A \\"%1$s\\" kereső karakterlánc túl rövid. Legalább %2$d karaktert írjon be.',
 	'UI:Search:Ongoing' => '\\"%1$s\\" keresése',
 	'UI:Search:Enlarge' => 'Keresés kibővítése',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => '"%1$s" keresés eredményei:',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '%2$s osztály %1$d objektuma',
 	'UI:Search:NoObjectFound' => 'Objektum nem található',

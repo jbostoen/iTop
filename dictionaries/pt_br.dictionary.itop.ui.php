@@ -864,6 +864,7 @@ Dict::Add('PT BR', 'Brazilian', 'Brazilian', [
 	'UI:Search:NeedleTooShort' => 'A string de pesquisa \\"%1$s\\" é muito curta. Por favor, digite pelo menos %2$d caracteres.',
 	'UI:Search:Ongoing' => 'Procurando por \\"%1$s\\"',
 	'UI:Search:Enlarge' => 'Amplie a pesquisa',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => 'Resultados da pesquisa para "%1$s":',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '%1$d objeto(s) da classe %2$s encontrado(s).',
 	'UI:Search:NoObjectFound' => 'Nenhum objeto encontrado',

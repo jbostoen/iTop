@@ -869,6 +869,7 @@ Dict::Add('TR TR', 'Turkish', 'Türkçe', [
 	'UI:Search:NeedleTooShort' => 'Arama dizesi \\"%1$s\\" çok kısa. Lütfen en az %2$d karakter yazın',
 	'UI:Search:Ongoing' => 'Aranıyor \\"%1$s\\"',
 	'UI:Search:Enlarge' => 'Aramayı genişletin',
+	'UI:Search:CaseLogHits' => 'Matches in case logs~~',
 	'UI:FullTextSearchTitle_Text' => '"%1$s" için arama sonuçları:',
 	'UI:Search:Count_ObjectsOf_Class_Found' => '%2$s sınıfına ait %1$d nesne bulundu.',
 	'UI:Search:NoObjectFound' => 'Kayıt bulunamadı.',

@@ -30,13 +30,20 @@ un.php`.
 
 - History and activity panel: `CMDBChangeOpSetAttributeCaseLog` has a new `entry_id` (set from the latest saved entry, used by `GetDescription()` with a fallback on the old `lastentry` position for changes recorded before). `GetAsArray()` now also returns `origin` and `change_id` per entry, and `ActivityPanelFactory` uses the origin of the entry instead of the positional join with `CMDBChange` (join and its "counts do not match" debug message removed).
 
+- Global search (core/caselogsearch.class.inc.php, `DBObjectSearch::AddCondition_FullText*`, `pages/ajax.render.php`):
+  - `CaseLogMatchExpression`: SQL `EXISTS` sub query on the entries table, correlated with the host key, restricted to the host class and its child classes and to the case log attributes the user may read. It is part of the condition of the host search, so a host that is not visible to the user cannot match (organisation scope and profile grants apply to the host query as before).
+  - After the result list of a class, `CaseLogSearchHelper::RenderHits()` shows the matching entries (attribute, date, author, excerpt with the needles highlighted) under the objects found. The hosts are re-read with the user permissions before anything is shown; unreadable attributes are not searched. Done for the normal search and for the "broaden the search" operation.
+  - New dictionary key `UI:Search:CaseLogHits` in all core UI dictionaries (English, and English with the `~~` marker in the other languages, the usual core convention for strings to translate).
+  - Verified by a standalone script for the pure parts (SQL text of the expression, LIKE escaping, excerpt building and escaping): `C:\personal\claude-plans\ormCaseLog\parity-test\search.php`, 10 checks. Not verified: the SQL running against MariaDB, the query builder translation of the expression, the rendering in the page.
+  - Known limits: the hit links to the object, not to the entry (the activity panel has no entry anchors); several words must all be found in the same object but may be in different entries; no full-text index, the search is a `LIKE` on `message`.
+
 ## Todo (in order)
 
 - Integrity check rule for entries whose host is gone.
 - Check and decide: `DBClone` and copy behaviour (a cloned object re-binds the log to the new host and currently starts with no saved entries, the old code copied the whole log).
 - Check: ordering a list by a case log column (the column does not exist anymore).
 - Activity panel paging, exports, REST ids, portal.
-- Search: global search through nested query on entries, entry excerpts under host rows, OQL and search form translation.
+- Search: conditions on the case log attribute in OQL and in saved queries (currently they would fail when the SQL is built; they should raise a clear error or be translated to the same sub query). Measure the speed of the `LIKE` on a large entries table, decide on a full-text index.
 - Dictionary entries (all supported languages) for new UI strings.
 - Migration (last): legacy reader, batched and resumable, byte-for-byte verification, history mapping, setup integration, report.
 - Tests under `tests/php-unit-tests/unitary-tests/core`.

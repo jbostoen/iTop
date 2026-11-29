@@ -874,6 +874,10 @@ class ormCaseLog {
 		}
 
 		$oChange = CMDBObject::GetCurrentChange();
+		if($oChange->IsNew()) {
+			// - The change is only persisted when the first change operation is recorded; the entries reference it.
+			$oChange->DBWrite();
+		}
 		foreach($this->m_aPending as $aEntry) {
 			$oRecord = MetaModel::NewObject('CaseLogEntry');
 			$oRecord->Set('host_class', $this->m_sHostClass);

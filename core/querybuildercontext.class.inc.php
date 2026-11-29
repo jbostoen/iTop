@@ -82,7 +82,7 @@ class QueryBuilderContext
 				$aAttList = $aAttToLoad[$sClassAlias];
 			}
 			foreach ($aAttList as $sAttCode => $oAttDef) {
-				if (!$oAttDef->IsScalar()) {
+				if (!$oAttDef->IsScalar() || $oAttDef instanceof AttributeCaseLog) {
 					continue;
 				}
 				$oExpression = new FieldExpression($sAttCode, $sTableAlias);

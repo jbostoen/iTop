@@ -17,6 +17,8 @@
 //   You should have received a copy of the GNU Affero General Public License
 //   along with iTop. If not, see <http://www.gnu.org/licenses/>
 
+use Combodo\iTop\Core\CMDBChange\CMDBChangeOrigin;
+
 /**
  * One entry of a case log, stored as one database record.
  *
